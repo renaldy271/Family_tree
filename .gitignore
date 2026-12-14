@@ -1,0 +1,16 @@
+# Dependencies & build
+node_modules/
+dist/
+
+# Runtime SQLite database & local media bucket (auto-initialized on start)
+server/data/*.sqlite*
+server/storage/bucket/
+
+# Environment & logs
+.env
+.env.local
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db

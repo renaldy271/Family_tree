@@ -13,7 +13,7 @@ export function PhotoUploadModal({
   onClose,
   onUploaded,
 }) {
-  const { addToast } = useApp();
+  const { addToast, tr, lang } = useApp();
   const [files, setFiles] = useState([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -71,7 +71,10 @@ export function PhotoUploadModal({
       fd.append('visibility', visibility);
 
       await uploadWithProgress('/api/photos/upload', fd, setProgress);
-      addToast(`${files.length} foto berhasil diunggah dan dioptimalkan!`, 'success');
+      addToast(
+        tr(`${files.length} foto berhasil diunggah dan dioptimalkan!`, `${files.length} photo(s) uploaded and optimized!`),
+        'success'
+      );
       setFiles([]);
       setTitle('');
       setDescription('');
@@ -89,9 +92,9 @@ export function PhotoUploadModal({
       <div className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E4DDD0] dark:border-[#263830] bg-[#FAF7F2] dark:bg-[#0D1512] flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold">Unggah Foto Dokumentasi</h2>
+            <h2 className="text-2xl font-bold">{tr('Unggah Foto Dokumentasi', 'Upload Documentation Photos')}</h2>
             <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">
-              Mendukung multi-upload drag & drop, optimasi WebP otomatis, dan pembuatan thumbnail.
+              {tr('Mendukung multi-upload drag & drop, optimasi WebP otomatis, dan pembuatan thumbnail.', 'Supports drag & drop multi-upload, automatic WebP optimization, and thumbnail generation.')}
             </p>
           </div>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10">
@@ -125,10 +128,10 @@ export function PhotoUploadModal({
             }`}
           >
             <UploadCloud className="w-9 h-9 mx-auto text-[#1B3B2B] dark:text-[#D4AE60] mb-2" />
-            <p className="text-sm font-semibold">Seret & lepaskan beberapa foto di sini</p>
-            <p className="text-xs text-[#52615A] dark:text-[#A3B3AC] mt-1 mb-3">JPG, JPEG, PNG, WEBP • Maksimal 10 MB per foto</p>
+            <p className="text-sm font-semibold">{tr('Seret & lepaskan beberapa foto di sini', 'Drag & drop multiple photos here')}</p>
+            <p className="text-xs text-[#52615A] dark:text-[#A3B3AC] mt-1 mb-3">JPG, JPEG, PNG, WEBP • {tr('Maksimal 10 MB per foto', 'Max 10 MB per photo')}</p>
             <label className="inline-block px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2] cursor-pointer">
-              Pilih File Foto
+              {tr('Pilih File Foto', 'Choose Photo Files')}
               <input
                 type="file"
                 multiple
@@ -160,17 +163,17 @@ export function PhotoUploadModal({
           {/* Metadata */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold mb-1">Judul Foto</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Judul Foto', 'Photo Title')}</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Misal: Reuni Keluarga Yogyakarta"
+                placeholder={tr('Misal: Reuni Keluarga Yogyakarta', 'E.g.: Yogyakarta Family Reunion')}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Tanggal Foto</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Tanggal Foto', 'Photo Date')}</label>
               <input
                 type="date"
                 value={photoDate}
@@ -179,52 +182,52 @@ export function PhotoUploadModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Kategori</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Kategori', 'Category')}</label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               >
-                <option value="">-- Pilih Kategori --</option>
+                <option value="">{tr('-- Pilih Kategori --', '-- Select Category --')}</option>
                 {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name_id}</option>
+                  <option key={c.id} value={c.id}>{lang === 'en' ? c.name_en : c.name_id}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Visibilitas Foto</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Visibilitas Foto', 'Photo Visibility')}</label>
               <select
                 value={visibility}
                 onChange={(e) => setVisibility(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               >
-                <option value="public">Publik (Semua Pengunjung)</option>
-                <option value="family_only">Khusus Keluarga (Login Viewer)</option>
-                <option value="admin_only">Hanya Admin</option>
+                <option value="public">{tr('Publik (Semua Pengunjung)', 'Public (All Visitors)')}</option>
+                <option value="family_only">{tr('Khusus Keluarga (Login Viewer)', 'Family Only (Logged-In Viewers)')}</option>
+                <option value="admin_only">{tr('Hanya Admin', 'Admin Only')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Tautkan ke Anggota (Opsional)</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Tautkan ke Anggota (Opsional)', 'Link to Member (Optional)')}</label>
               <select
                 value={memberId}
                 onChange={(e) => setMemberId(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               >
-                <option value="">-- Galeri Umum Keluarga --</option>
+                <option value="">{tr('-- Galeri Umum Keluarga --', '-- General Family Gallery --')}</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>{m.full_name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Cabang / Generasi (Opsional)</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Cabang / Generasi (Opsional)', 'Branch / Generation (Optional)')}</label>
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
                   className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                 >
-                  <option value="">Cabang</option>
+                  <option value="">{tr('Cabang', 'Branch')}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -234,7 +237,7 @@ export function PhotoUploadModal({
                   onChange={(e) => setGenerationId(e.target.value)}
                   className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                 >
-                  <option value="">Generasi</option>
+                  <option value="">{tr('Generasi', 'Generation')}</option>
                   {generations.map((g) => (
                     <option key={g.id} value={g.id}>Gen {g.level_number}</option>
                   ))}
@@ -242,7 +245,7 @@ export function PhotoUploadModal({
               </div>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold mb-1">Deskripsi / Keterangan Tambahan</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Deskripsi / Keterangan Tambahan', 'Description / Additional Notes')}</label>
               <textarea
                 rows={2}
                 value={description}
@@ -255,7 +258,7 @@ export function PhotoUploadModal({
           {uploading && (
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-semibold">
-                <span>Mengunggah & mengoptimalkan gambar...</span>
+                <span>{tr('Mengunggah & mengoptimalkan gambar...', 'Uploading & optimizing images...')}</span>
                 <span>{progress}%</span>
               </div>
               <div className="h-2 rounded-full bg-[#E4DDD0] dark:bg-[#263830] overflow-hidden">
@@ -267,7 +270,7 @@ export function PhotoUploadModal({
 
         <div className="px-6 py-4 border-t border-[#E4DDD0] dark:border-[#263830] bg-[#FAF7F2] dark:bg-[#0D1512] flex justify-end gap-2.5">
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium border border-[#E4DDD0] dark:border-[#263830]">
-            Batal
+            {tr('Batal', 'Cancel')}
           </button>
           <button
             type="button"
@@ -276,7 +279,7 @@ export function PhotoUploadModal({
             className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2] disabled:opacity-50"
           >
             <CheckCircle2 className="w-4 h-4" />
-            {uploading ? 'Mengunggah...' : `Simpan ${files.length} Foto`}
+            {uploading ? tr('Mengunggah...', 'Uploading...') : tr(`Simpan ${files.length} Foto`, `Save ${files.length} Photo(s)`)}
           </button>
         </div>
       </div>

@@ -42,6 +42,7 @@ function MainShell() {
     authReady,
     lang,
     setLang,
+    tr,
     darkMode,
     setDarkMode,
     t,
@@ -191,7 +192,7 @@ function MainShell() {
               <span className="truncate">{user ? user.full_name : t.roles.guest}</span>
             </div>
             <div className="text-[11px] opacity-75 mt-0.5">
-              {isAdmin ? t.roles.admin : user ? t.roles.viewer : 'Mode Publik (Baca Saja)'}
+              {isAdmin ? t.roles.admin : user ? t.roles.viewer : tr('Mode Publik (Baca Saja)', 'Public Mode (Read-Only)')}
             </div>
           </div>
 
@@ -261,7 +262,7 @@ function MainShell() {
                   type="button"
                   onClick={() => setNotifOpen((o) => !o)}
                   className="relative p-2 rounded-xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1]"
-                  title="Notifikasi"
+                  title={tr('Notifikasi', 'Notifications')}
                 >
                   <Bell className="w-4 h-4" />
                   {unreadCount > 0 && (
@@ -274,12 +275,12 @@ function MainShell() {
                 {notifOpen && (
                   <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-2xl p-3 z-50">
                     <div className="flex items-center justify-between pb-2 border-b border-[#F1ECE1] dark:border-[#263830]">
-                      <span className="text-xs font-bold uppercase tracking-wider">Notifikasi Perubahan</span>
-                      <button onClick={() => setNotifOpen(false)} className="text-xs text-[#52615A]">Tutup</button>
+                      <span className="text-xs font-bold uppercase tracking-wider">{tr('Notifikasi Perubahan', 'Change Notifications')}</span>
+                      <button onClick={() => setNotifOpen(false)} className="text-xs text-[#52615A]">{t.common.close}</button>
                     </div>
                     <div className="max-h-72 overflow-y-auto divide-y divide-[#F1ECE1] dark:divide-[#263830]">
                       {notifications.length === 0 ? (
-                        <p className="py-4 text-center text-xs text-[#52615A]">Belum ada notifikasi.</p>
+                        <p className="py-4 text-center text-xs text-[#52615A]">{tr('Belum ada notifikasi.', 'No notifications yet.')}</p>
                       ) : (
                         notifications.map((n) => (
                           <div
@@ -341,9 +342,9 @@ function MainShell() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-3xl font-bold">Pohon Keluarga Interaktif</h1>
+                  <h1 className="text-3xl font-bold">{tr('Pohon Keluarga Interaktif', 'Interactive Family Tree')}</h1>
                   <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">
-                    Geser kanvas untuk menjelajahi, gulir untuk zoom, dan klik kartu anggota untuk melihat profil lengkap.
+                    {tr('Geser kanvas untuk menjelajahi, gulir untuk zoom, dan klik kartu anggota untuk melihat profil lengkap.', 'Drag canvas to pan, scroll to zoom, and click any member card to view their full profile.')}
                   </p>
                 </div>
                 {isAdmin && (
@@ -354,7 +355,7 @@ function MainShell() {
                     }}
                     className="no-print px-4 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] text-[#FAF7F2]"
                   >
-                    + Tambah Anggota
+                    + {t.dashboard.addMember}
                   </button>
                 )}
               </div>

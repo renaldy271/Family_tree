@@ -6,17 +6,29 @@ import { Avatar } from '../components/ui/Avatar.jsx';
 import { ConfirmModal } from '../components/ui/ConfirmModal.jsx';
 
 const EVENT_TYPE_LABELS = {
-  birth: 'Kelahiran',
-  marriage: 'Pernikahan',
-  death: 'Wafat',
-  reunion: 'Pertemuan Keluarga',
-  migration: 'Perpindahan Domisili',
-  milestone: 'Peristiwa Penting',
-  history: 'Dokumentasi Sejarah',
+  id: {
+    birth: 'Kelahiran',
+    marriage: 'Pernikahan',
+    death: 'Wafat',
+    reunion: 'Pertemuan Keluarga',
+    migration: 'Perpindahan Domisili',
+    milestone: 'Peristiwa Penting',
+    history: 'Dokumentasi Sejarah',
+  },
+  en: {
+    birth: 'Birth',
+    marriage: 'Marriage',
+    death: 'Passing',
+    reunion: 'Family Reunion',
+    migration: 'Migration',
+    milestone: 'Milestone',
+    history: 'Historical Archive',
+  },
 };
 
 export function FamilyHistoryPage({ branches = [], members = [], onSelectMember, refreshTrigger = 0 }) {
-  const { isAdmin, addToast } = useApp();
+  const { isAdmin, addToast, tr, lang } = useApp();
+  const eventLabels = EVENT_TYPE_LABELS[lang] || EVENT_TYPE_LABELS.id;
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState('');
@@ -98,7 +110,7 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
       const res = await uploadWithProgress('/api/photos/upload', fd);
       const url = res.photos?.[0]?.optimized_url || '';
       setForm((prev) => ({ ...prev, cover_photo_url: url }));
-      addToast('Foto peristiwa diunggah.', 'success');
+      addToast(tr('Foto peristiwa diunggah.', 'Event photo uploaded.'), 'success');
     } catch (err) {
       addToast(err.message, 'error');
     }
@@ -113,10 +125,10 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
       };
       if (editing) {
         await apiRequest(`/api/events/${editing.id}`, { method: 'PUT', body: JSON.stringify(payload) });
-        addToast('Peristiwa sejarah diperbarui.', 'success');
+        addToast(tr('Peristiwa sejarah diperbarui.', 'Historical event updated.'), 'success');
       } else {
         await apiRequest('/api/events', { method: 'POST', body: JSON.stringify(payload) });
-        addToast('Peristiwa sejarah ditambahkan.', 'success');
+        addToast(tr('Peristiwa sejarah ditambahkan.', 'Historical event added.'), 'success');
       }
       setFormOpen(false);
       loadEvents();
@@ -129,7 +141,7 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
     if (!deleteTarget) return;
     try {
       await apiRequest(`/api/events/${deleteTarget.id}`, { method: 'DELETE' });
-      addToast('Peristiwa sejarah dihapus.', 'success');
+      addToast(tr('Peristiwa sejarah dihapus.', 'Historical event deleted.'), 'success');
       setDeleteTarget(null);
       loadEvents();
     } catch (err) {
@@ -151,9 +163,12 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Sejarah & Linimasa Keluarga</h1>
+          <h1 className="text-3xl font-bold">{tr('Sejarah & Linimasa Keluarga', 'Family History & Timeline')}</h1>
           <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">
-            Kronologi peristiwa penting keluarga lintas zaman dari generasi pendiri hingga masa kini.
+            {tr(
+              'Kronologi peristiwa penting keluarga lintas zaman dari generasi pendiri hingga masa kini.',
+              'Chronology of key family milestones across generations from the founders to the present.'
+            )}
           </p>
         </div>
 
@@ -163,8 +178,8 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
             onChange={(e) => setTypeFilter(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830]"
           >
-            <option value="">Semua Jenis Peristiwa</option>
-            {Object.entries(EVENT_TYPE_LABELS).map(([k, lbl]) => (
+            <option value="">{tr('Semua Jenis Peristiwa', 'All Event Types')}</option>
+            {Object.entries(eventLabels).map(([k, lbl]) => (
               <option key={k} value={k}>{lbl}</option>
             ))}
           </select>
@@ -174,7 +189,7 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
               onClick={openCreate}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2]"
             >
-              <Plus className="w-4 h-4" /> Tambah Peristiwa
+              <Plus className="w-4 h-4" /> {tr('Tambah Peristiwa', 'Add Event')}
             </button>
           )}
         </div>
@@ -182,10 +197,10 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
 
       {formOpen && isAdmin && (
         <form onSubmit={handleSave} className="p-5 rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-sm space-y-4">
-          <h3 className="text-xl font-bold">{editing ? 'Edit Peristiwa Sejarah' : 'Tambah Peristiwa Sejarah Baru'}</h3>
+          <h3 className="text-xl font-bold">{editing ? tr('Edit Peristiwa Sejarah', 'Edit Historical Event') : tr('Tambah Peristiwa Sejarah Baru', 'Add New Historical Event')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold mb-1">Judul Peristiwa *</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Judul Peristiwa *', 'Event Title *')}</label>
               <input
                 type="text"
                 required
@@ -195,19 +210,19 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Jenis Peristiwa</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Jenis Peristiwa', 'Event Type')}</label>
               <select
                 value={form.event_type}
                 onChange={(e) => setForm({ ...form, event_type: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               >
-                {Object.entries(EVENT_TYPE_LABELS).map(([k, lbl]) => (
+                {Object.entries(eventLabels).map(([k, lbl]) => (
                   <option key={k} value={k}>{lbl}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Tanggal</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Tanggal', 'Date')}</label>
               <input
                 type="date"
                 value={form.event_date}
@@ -216,17 +231,17 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Tahun (jika tanggal tidak pasti)</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Tahun (jika tanggal tidak pasti)', 'Year (if exact date unknown)')}</label>
               <input
                 type="number"
-                placeholder="Misal: 1945"
+                placeholder={tr('Misal: 1945', 'E.g.: 1945')}
                 value={form.event_year}
                 onChange={(e) => setForm({ ...form, event_year: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Lokasi</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Lokasi', 'Location')}</label>
               <input
                 type="text"
                 value={form.location}
@@ -235,32 +250,32 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Cabang Terkait</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Cabang Terkait', 'Related Branch')}</label>
               <select
                 value={form.branch_id}
                 onChange={(e) => setForm({ ...form, branch_id: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               >
-                <option value="">Semua Cabang</option>
+                <option value="">{tr('Semua Cabang', 'All Branches')}</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold mb-1">Foto Dokumentasi</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Foto Dokumentasi', 'Documentation Photo')}</label>
               <div className="flex items-center gap-3">
                 <label className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#F1ECE1] dark:bg-[#1A2923] cursor-pointer">
-                  Unggah Foto Peristiwa
+                  {tr('Unggah Foto Peristiwa', 'Upload Event Photo')}
                   <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleUploadCover} className="hidden" />
                 </label>
-                {form.cover_photo_url && <span className="text-xs text-emerald-700 font-semibold">Foto terpasang ✓</span>}
+                {form.cover_photo_url && <span className="text-xs text-emerald-700 font-semibold">{tr('Foto terpasang ✓', 'Photo attached ✓')}</span>}
               </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Deskripsi Sejarah</label>
+            <label className="block text-xs font-semibold mb-1">{tr('Deskripsi Sejarah', 'Historical Description')}</label>
             <textarea
               rows={3}
               value={form.description}
@@ -270,7 +285,7 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1.5">Anggota Keluarga Terkait</label>
+            <label className="block text-xs font-semibold mb-1.5">{tr('Anggota Keluarga Terkait', 'Related Family Members')}</label>
             <div className="max-h-32 overflow-y-auto flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]">
               {members.map((m) => (
                 <button
@@ -291,10 +306,10 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
 
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setFormOpen(false)} className="px-4 py-2 rounded-xl text-xs border border-[#E4DDD0]">
-              Batal
+              {tr('Batal', 'Cancel')}
             </button>
             <button type="submit" className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B3B2B] text-white">
-              Simpan Peristiwa
+              {tr('Simpan Peristiwa', 'Save Event')}
             </button>
           </div>
         </form>
@@ -302,11 +317,11 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
 
       {/* Chronological Timeline */}
       {loading ? (
-        <div className="p-10 text-center text-sm text-[#52615A]">Memuat linimasa sejarah...</div>
+        <div className="p-10 text-center text-sm text-[#52615A]">{tr('Memuat linimasa sejarah...', 'Loading historical timeline...')}</div>
       ) : events.length === 0 ? (
         <div className="p-10 text-center rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] text-sm text-[#52615A]">
           <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-40" />
-          Belum ada catatan peristiwa sejarah.
+          {tr('Belum ada catatan peristiwa sejarah.', 'No historical events recorded yet.')}
         </div>
       ) : (
         <div className="relative pl-6 sm:pl-10 space-y-6 before:content-[''] before:absolute before:left-2.5 sm:before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#B0893E]/40">
@@ -327,10 +342,10 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1B3B2B] text-[#FAF7F2]">
-                          {ev.event_year || ev.event_date?.slice(0, 4) || 'Arsip'}
+                          {ev.event_year || ev.event_date?.slice(0, 4) || tr('Arsip', 'Archive')}
                         </span>
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F1ECE1] dark:bg-[#1A2923] text-[#8C6A2B] dark:text-[#D4AE60]">
-                          {EVENT_TYPE_LABELS[ev.event_type] || ev.event_type}
+                          {eventLabels[ev.event_type] || ev.event_type}
                         </span>
                         {ev.branch_name && (
                           <span className="text-xs text-[#52615A] dark:text-[#A3B3AC]">• {ev.branch_name}</span>
@@ -364,7 +379,7 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
 
                   {ev.members?.length > 0 && (
                     <div className="pt-3 border-t border-[#F1ECE1] dark:border-[#263830] flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold text-[#52615A]">Tokoh terkait:</span>
+                      <span className="text-[11px] font-semibold text-[#52615A]">{tr('Tokoh terkait:', 'Related members:')}</span>
                       {ev.members.map((m) => (
                         <button
                           key={m.id}
@@ -386,8 +401,8 @@ export function FamilyHistoryPage({ branches = [], members = [], onSelectMember,
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Hapus Peristiwa Sejarah?"
-        message={`Peristiwa "${deleteTarget?.title}" akan dihapus dari linimasa keluarga.`}
+        title={tr('Hapus Peristiwa Sejarah?', 'Delete Historical Event?')}
+        message={tr(`Peristiwa "${deleteTarget?.title}" akan dihapus dari linimasa keluarga.`, `Event "${deleteTarget?.title}" will be removed from the family timeline.`)}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

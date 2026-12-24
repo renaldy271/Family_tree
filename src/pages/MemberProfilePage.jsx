@@ -34,7 +34,7 @@ export function MemberProfilePage({
   refreshTrigger = 0,
   onDataChanged,
 }) {
-  const { isAdmin, addToast } = useApp();
+  const { isAdmin, addToast, tr, lang } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [lightboxIdx, setLightboxIdx] = useState(null);
@@ -146,7 +146,7 @@ export function MemberProfilePage({
     if (!deletePhotoTarget) return;
     try {
       await apiRequest(`/api/photos/${deletePhotoTarget.id}`, { method: 'DELETE' });
-      addToast('Foto dihapus.', 'success');
+      addToast(tr('Foto dihapus.', 'Photo deleted.'), 'success');
       setDeletePhotoTarget(null);
       loadProfile();
       if (onDataChanged) onDataChanged();
@@ -163,7 +163,7 @@ export function MemberProfilePage({
           onClick={onBack}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1]"
         >
-          <ArrowLeft className="w-4 h-4" /> Kembali
+          <ArrowLeft className="w-4 h-4" /> {tr('Kembali', 'Back')}
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -171,14 +171,14 @@ export function MemberProfilePage({
             onClick={() => onLocateInTree(member.id)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1A2B42] hover:bg-[#132033] text-white"
           >
-            <GitBranch className="w-4 h-4" /> Lihat di Pohon Keluarga
+            <GitBranch className="w-4 h-4" /> {tr('Lihat di Pohon Keluarga', 'View in Family Tree')}
           </button>
           {isAdmin && (
             <button
               onClick={() => onEditMember(member)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2]"
             >
-              <Edit3 className="w-4 h-4" /> Edit Profil
+              <Edit3 className="w-4 h-4" /> {tr('Edit Profil', 'Edit Profile')}
             </button>
           )}
         </div>
@@ -194,9 +194,9 @@ export function MemberProfilePage({
               <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#F1ECE1] dark:bg-[#1A2923]">
                 {member.member_code}
               </span>
-              {member.generation_name && (
+              {(member.generation_name || member.generation_name_en) && (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1B3B2B] text-[#FAF7F2]">
-                  Generasi {member.generation_level}: {member.generation_name}
+                  {tr('Generasi', 'Generation')} {member.generation_level}: {(lang === 'en' ? member.generation_name_en : member.generation_name) || member.generation_name}
                 </span>
               )}
               {member.branch_name && (
@@ -209,24 +209,24 @@ export function MemberProfilePage({
                   member.is_alive ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-700'
                 }`}
               >
-                {member.is_alive ? 'Masih Hidup' : 'Sudah Wafat'}
+                {member.is_alive ? tr('Masih Hidup', 'Living') : tr('Sudah Wafat', 'Deceased')}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-bold text-[#14221C] dark:text-[#F3EFE6]">{member.full_name}</h1>
             {member.nickname && (
-              <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">Panggilan akrab: <span className="font-semibold">{member.nickname}</span></p>
+              <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">{tr('Panggilan akrab:', 'Nickname:')} <span className="font-semibold">{member.nickname}</span></p>
             )}
 
             <div className="pt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#52615A] dark:text-[#A3B3AC]">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-[#B0893E]" />
-                Lahir: {member.birth_place || '-'}, {member.birth_date || '-'}
+                {tr('Lahir:', 'Born:')} {member.birth_place || '-'}, {member.birth_date || '-'}
               </span>
               {member.death_date && (
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-stone-500" />
-                  Wafat: {member.death_date}
+                  {tr('Wafat:', 'Died:')} {member.death_date}
                 </span>
               )}
               {member.domicile && (
@@ -241,30 +241,30 @@ export function MemberProfilePage({
 
         {member.biography && (
           <div className="mt-6 pt-5 border-t border-[#F1ECE1] dark:border-[#263830]">
-            <h3 className="text-lg font-bold mb-1.5">Biografi</h3>
+            <h3 className="text-lg font-bold mb-1.5">{tr('Biografi', 'Biography')}</h3>
             <p className="text-sm leading-relaxed text-[#14221C]/90 dark:text-[#F3EFE6]/90">{member.biography}</p>
           </div>
         )}
 
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-sm">
           <div className="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]">
-            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><Briefcase className="w-3.5 h-3.5" /> Pekerjaan</div>
+            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><Briefcase className="w-3.5 h-3.5" /> {tr('Pekerjaan', 'Occupation')}</div>
             <div className="font-semibold">{member.occupation || '-'}</div>
           </div>
           <div className="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]">
-            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><GraduationCap className="w-3.5 h-3.5" /> Pendidikan</div>
+            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><GraduationCap className="w-3.5 h-3.5" /> {tr('Pendidikan', 'Education')}</div>
             <div className="font-semibold">{member.education || '-'}</div>
           </div>
           <div className="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]">
-            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><Home className="w-3.5 h-3.5" /> Alamat</div>
+            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><Home className="w-3.5 h-3.5" /> {tr('Alamat', 'Address')}</div>
             <div className="font-semibold">
-              {member.address || (member.privacy_redacted ? <span className="inline-flex items-center gap-1 text-xs italic text-[#52615A]"><Lock className="w-3 h-3" /> Dilindungi Privasi</span> : '-')}
+              {member.address || (member.privacy_redacted ? <span className="inline-flex items-center gap-1 text-xs italic text-[#52615A]"><Lock className="w-3 h-3" /> {tr('Dilindungi Privasi', 'Privacy Protected')}</span> : '-')}
             </div>
           </div>
           <div className="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]">
-            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><Phone className="w-3.5 h-3.5" /> Kontak</div>
+            <div className="text-xs text-[#52615A] flex items-center gap-1.5 mb-1"><Phone className="w-3.5 h-3.5" /> {tr('Kontak', 'Contact')}</div>
             <div className="font-semibold">
-              {member.phone || (member.privacy_redacted ? <span className="inline-flex items-center gap-1 text-xs italic text-[#52615A]"><Lock className="w-3 h-3" /> Dilindungi Privasi</span> : '-')}
+              {member.phone || (member.privacy_redacted ? <span className="inline-flex items-center gap-1 text-xs italic text-[#52615A]"><Lock className="w-3 h-3" /> {tr('Dilindungi Privasi', 'Privacy Protected')}</span> : '-')}
             </div>
           </div>
         </div>
@@ -275,17 +275,17 @@ export function MemberProfilePage({
         {/* Mini Family Tree */}
         <div className="lg:col-span-5 rounded-2xl p-5 bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-xs">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold">Mini Pohon Kekerabatan</h3>
-            <span className="text-[11px] text-[#52615A]">3 Tingkat Langsung</span>
+            <h3 className="text-xl font-bold">{tr('Mini Pohon Kekerabatan', 'Mini Lineage Tree')}</h3>
+            <span className="text-[11px] text-[#52615A]">{tr('3 Tingkat Langsung', '3 Direct Levels')}</span>
           </div>
 
           <div className="space-y-4 tree-canvas-bg rounded-2xl p-4 border border-[#E4DDD0] dark:border-[#263830]">
             {/* Parents Row */}
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-center text-[#52615A] mb-2">Orang Tua</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-center text-[#52615A] mb-2">{tr('Orang Tua', 'Parents')}</p>
               <div className="flex justify-center flex-wrap gap-2">
                 {parents.length === 0 ? (
-                  <span className="text-xs italic text-[#52615A]">Belum tercatat</span>
+                  <span className="text-xs italic text-[#52615A]">{tr('Belum tercatat', 'Not recorded')}</span>
                 ) : (
                   parents.map((p) => (
                     <button
@@ -327,10 +327,10 @@ export function MemberProfilePage({
 
             {/* Children Row */}
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-center text-[#52615A] mb-2">Anak ({children.length})</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-center text-[#52615A] mb-2">{tr('Anak', 'Children')} ({children.length})</p>
               <div className="flex justify-center flex-wrap gap-2">
                 {children.length === 0 ? (
-                  <span className="text-xs italic text-[#52615A]">Belum ada keturunan tercatat</span>
+                  <span className="text-xs italic text-[#52615A]">{tr('Belum ada keturunan tercatat', 'No descendants recorded')}</span>
                 ) : (
                   children.map((c) => (
                     <button
@@ -352,7 +352,7 @@ export function MemberProfilePage({
         <div className="lg:col-span-7 rounded-2xl p-5 bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xl font-bold flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#B0893E]" /> Hubungan Kekerabatan
+              <Users className="w-5 h-5 text-[#B0893E]" /> {tr('Hubungan Kekerabatan', 'Family Relationships')}
             </h3>
             {isAdmin && (
               <div className="flex flex-wrap gap-1.5">
@@ -360,19 +360,19 @@ export function MemberProfilePage({
                   onClick={() => setRelMode('parent')}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F1ECE1] dark:bg-[#1A2923] hover:bg-[#E4DDD0]"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Orang Tua
+                  <Plus className="w-3.5 h-3.5" /> {tr('Orang Tua', 'Parent')}
                 </button>
                 <button
                   onClick={() => setRelMode('spouse')}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F1ECE1] dark:bg-[#1A2923] hover:bg-[#E4DDD0]"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Pasangan
+                  <Plus className="w-3.5 h-3.5" /> {tr('Pasangan', 'Spouse')}
                 </button>
                 <button
                   onClick={() => setRelMode('child')}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F1ECE1] dark:bg-[#1A2923] hover:bg-[#E4DDD0]"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Anak
+                  <Plus className="w-3.5 h-3.5" /> {tr('Anak', 'Child')}
                 </button>
               </div>
             )}
@@ -381,7 +381,10 @@ export function MemberProfilePage({
           {relMode && isAdmin && (
             <form onSubmit={handleLinkRelation} className="p-3.5 rounded-xl bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830] space-y-2.5">
               <div className="text-xs font-bold uppercase text-[#1B3B2B] dark:text-[#D4AE60]">
-                Tambah {relMode === 'parent' ? 'Orang Tua' : relMode === 'spouse' ? 'Pasangan' : 'Anak'} untuk {member.full_name}
+                {tr(
+                  `Tambah ${relMode === 'parent' ? 'Orang Tua' : relMode === 'spouse' ? 'Pasangan' : 'Anak'} untuk ${member.full_name}`,
+                  `Add ${relMode === 'parent' ? 'Parent' : relMode === 'spouse' ? 'Spouse' : 'Child'} for ${member.full_name}`
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <select
@@ -390,10 +393,10 @@ export function MemberProfilePage({
                   onChange={(e) => setTargetMemberId(e.target.value)}
                   className="flex-1 min-w-[200px] px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830]"
                 >
-                  <option value="">-- Pilih Anggota Keluarga --</option>
+                  <option value="">{tr('-- Pilih Anggota Keluarga --', '-- Select Family Member --')}</option>
                   {allMembers.filter((m) => m.id !== member.id).map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.full_name} ({m.generation_name || 'Gen ?'})
+                      {m.full_name} ({(lang === 'en' ? m.generation_name_en : m.generation_name) || 'Gen ?'})
                     </option>
                   ))}
                 </select>
@@ -410,17 +413,17 @@ export function MemberProfilePage({
                       onChange={(e) => setMarriageStatus(e.target.value)}
                       className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830]"
                     >
-                      <option value="married">Menikah</option>
-                      <option value="widowed">Cerai Mati</option>
-                      <option value="divorced">Cerai Hidup</option>
+                      <option value="married">{tr('Menikah', 'Married')}</option>
+                      <option value="widowed">{tr('Cerai Mati', 'Widowed')}</option>
+                      <option value="divorced">{tr('Cerai Hidup', 'Divorced')}</option>
                     </select>
                   </>
                 )}
                 <button type="submit" className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1B3B2B] text-white">
-                  Tautkan
+                  {tr('Tautkan', 'Link')}
                 </button>
                 <button type="button" onClick={() => setRelMode(null)} className="px-3 py-2 rounded-xl text-xs border border-[#E4DDD0]">
-                  Batal
+                  {tr('Batal', 'Cancel')}
                 </button>
               </div>
             </form>
@@ -428,7 +431,7 @@ export function MemberProfilePage({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">Orang Tua ({parents.length})</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">{tr('Orang Tua', 'Parents')} ({parents.length})</h4>
               <div className="space-y-1.5">
                 {parents.map((p) => (
                   <div key={p.id} className="flex items-center justify-between p-2 rounded-xl bg-[#FAF7F2] dark:bg-[#0D1512]">
@@ -443,12 +446,12 @@ export function MemberProfilePage({
                     )}
                   </div>
                 ))}
-                {parents.length === 0 && <p className="text-xs italic text-[#52615A]">Belum tercatat</p>}
+                {parents.length === 0 && <p className="text-xs italic text-[#52615A]">{tr('Belum tercatat', 'Not recorded')}</p>}
               </div>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">Pasangan ({spouses.length})</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">{tr('Pasangan', 'Spouses')} ({spouses.length})</h4>
               <div className="space-y-1.5">
                 {spouses.map((s) => (
                   <div key={s.marriage_id} className="flex items-center justify-between p-2 rounded-xl bg-[#FAF7F2] dark:bg-[#0D1512]">
@@ -468,12 +471,12 @@ export function MemberProfilePage({
                     )}
                   </div>
                 ))}
-                {spouses.length === 0 && <p className="text-xs italic text-[#52615A]">Belum tercatat</p>}
+                {spouses.length === 0 && <p className="text-xs italic text-[#52615A]">{tr('Belum tercatat', 'Not recorded')}</p>}
               </div>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">Anak ({children.length})</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">{tr('Anak', 'Children')} ({children.length})</h4>
               <div className="space-y-1.5">
                 {children.map((c) => (
                   <div key={c.id} className="flex items-center justify-between p-2 rounded-xl bg-[#FAF7F2] dark:bg-[#0D1512]">
@@ -488,12 +491,12 @@ export function MemberProfilePage({
                     )}
                   </div>
                 ))}
-                {children.length === 0 && <p className="text-xs italic text-[#52615A]">Belum tercatat</p>}
+                {children.length === 0 && <p className="text-xs italic text-[#52615A]">{tr('Belum tercatat', 'Not recorded')}</p>}
               </div>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">Saudara Kandung ({siblings.length})</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615A] mb-2">{tr('Saudara Kandung', 'Siblings')} ({siblings.length})</h4>
               <div className="space-y-1.5">
                 {siblings.map((sb) => (
                   <div key={sb.id} className="flex items-center justify-between p-2 rounded-xl bg-[#FAF7F2] dark:bg-[#0D1512]">
@@ -502,11 +505,11 @@ export function MemberProfilePage({
                       <span className="truncate font-medium">{sb.full_name}</span>
                     </button>
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#14201B]">
-                      {sb.sibling_type === 'full' ? 'Sekandung' : 'Tiri'}
+                      {sb.sibling_type === 'full' ? tr('Sekandung', 'Full') : tr('Tiri', 'Half')}
                     </span>
                   </div>
                 ))}
-                {siblings.length === 0 && <p className="text-xs italic text-[#52615A]">Anak tunggal / belum tercatat</p>}
+                {siblings.length === 0 && <p className="text-xs italic text-[#52615A]">{tr('Anak tunggal / belum tercatat', 'Only child / not recorded')}</p>}
               </div>
             </div>
           </div>
@@ -517,28 +520,28 @@ export function MemberProfilePage({
       <div className="rounded-2xl p-5 sm:p-6 bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-2xl font-bold">Galeri Foto Pribadi ({photos.length})</h3>
-            <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">Foto masa kecil, remaja, dewasa, pernikahan, dan dokumentasi keluarga.</p>
+            <h3 className="text-2xl font-bold">{tr('Galeri Foto Pribadi', 'Personal Photo Gallery')} ({photos.length})</h3>
+            <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">{tr('Foto masa kecil, remaja, dewasa, pernikahan, dan dokumentasi keluarga.', 'Childhood, teenage, adult, wedding, and family photos.')}</p>
           </div>
           {isAdmin && (
             <button
               onClick={() => onOpenUploadPhoto(member.id)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B3B2B] text-[#FAF7F2]"
             >
-              <ImagePlus className="w-4 h-4" /> Unggah Foto Anggota
+              <ImagePlus className="w-4 h-4" /> {tr('Unggah Foto Anggota', 'Upload Member Photo')}
             </button>
           )}
         </div>
 
         <div className="flex flex-wrap gap-1.5">
           {[
-            ['all', 'Semua'],
-            ['childhood', 'Masa Kecil'],
-            ['teen', 'Remaja'],
-            ['adult', 'Dewasa'],
-            ['wedding', 'Pernikahan'],
-            ['with-family', 'Bersama Keluarga'],
-            ['other-doc', 'Dokumentasi Lainnya'],
+            ['all', tr('Semua', 'All')],
+            ['childhood', tr('Masa Kecil', 'Childhood')],
+            ['teen', tr('Remaja', 'Teenage')],
+            ['adult', tr('Dewasa', 'Adulthood')],
+            ['wedding', tr('Pernikahan', 'Wedding')],
+            ['with-family', tr('Bersama Keluarga', 'With Family')],
+            ['other-doc', tr('Dokumentasi Lainnya', 'Other Documentation')],
           ].map(([slug, label]) => (
             <button
               key={slug}
@@ -555,7 +558,7 @@ export function MemberProfilePage({
         </div>
 
         {filteredPhotos.length === 0 ? (
-          <p className="text-sm text-[#52615A] py-6 text-center">Belum ada foto pada kategori ini.</p>
+          <p className="text-sm text-[#52615A] py-6 text-center">{tr('Belum ada foto pada kategori ini.', 'No photos in this category yet.')}</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
             {filteredPhotos.map((p, idx) => (
@@ -568,25 +571,25 @@ export function MemberProfilePage({
                 />
                 <div className="p-2.5">
                   <p className="text-xs font-bold truncate">{p.title}</p>
-                  <p className="text-[10px] text-[#52615A] truncate">{p.category_name || 'Dokumentasi'} {p.photo_date ? `• ${p.photo_date}` : ''}</p>
+                  <p className="text-[10px] text-[#52615A] truncate">{(lang === 'en' ? p.category_name_en : p.category_name) || tr('Dokumentasi', 'Documentation')} {p.photo_date ? `• ${p.photo_date}` : ''}</p>
                 </div>
                 {p.is_primary === 1 && (
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#B0893E] text-white shadow">
-                    Profil Utama
+                    {tr('Profil Utama', 'Primary Profile')}
                   </span>
                 )}
                 {isAdmin && (
                   <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => handleSetPrimaryPhoto(p.id)}
-                      title="Jadikan Foto Profil"
+                      title={tr('Jadikan Foto Profil', 'Set as Profile Photo')}
                       className="p-1.5 rounded-full bg-black/65 text-white hover:bg-[#B0893E]"
                     >
                       <Star className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setDeletePhotoTarget(p)}
-                      title="Hapus Foto"
+                      title={tr('Hapus Foto', 'Delete Photo')}
                       className="p-1.5 rounded-full bg-black/65 text-white hover:bg-red-600"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -602,7 +605,7 @@ export function MemberProfilePage({
       {/* Member Milestones */}
       {events.length > 0 && (
         <div className="rounded-2xl p-5 bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-xs">
-          <h3 className="text-xl font-bold mb-3">Catatan Sejarah Terkait</h3>
+          <h3 className="text-xl font-bold mb-3">{tr('Catatan Sejarah Terkait', 'Related Historical Milestones')}</h3>
           <div className="space-y-2.5">
             {events.map((ev) => (
               <div key={ev.id} className="p-3 rounded-xl bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]">
@@ -629,8 +632,11 @@ export function MemberProfilePage({
 
       <ConfirmModal
         open={Boolean(deletePhotoTarget)}
-        title="Hapus Foto?"
-        message={`Foto "${deletePhotoTarget?.title}" akan dihapus permanen dari galeri dan penyimpanan.`}
+        title={tr('Hapus Foto?', 'Delete Photo?')}
+        message={tr(
+          `Foto "${deletePhotoTarget?.title}" akan dihapus permanen dari galeri dan penyimpanan.`,
+          `Photo "${deletePhotoTarget?.title}" will be permanently deleted from gallery and storage.`
+        )}
         onCancel={() => setDeletePhotoTarget(null)}
         onConfirm={handleDeletePhoto}
       />

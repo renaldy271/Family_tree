@@ -1,8 +1,12 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
-export function ConfirmModal({ open, title, message, confirmLabel = 'Hapus', cancelLabel = 'Batal', onConfirm, onCancel, loading = false }) {
+export function ConfirmModal({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, loading = false }) {
+  const { tr } = useApp();
   if (!open) return null;
+  const resolvedConfirm = confirmLabel || tr('Hapus', 'Delete');
+  const resolvedCancel = cancelLabel || tr('Batal', 'Cancel');
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
@@ -23,7 +27,7 @@ export function ConfirmModal({ open, title, message, confirmLabel = 'Hapus', can
             onClick={onCancel}
             className="px-4 py-2 rounded-xl text-sm font-medium border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1] dark:hover:bg-[#1A2923] transition-colors"
           >
-            {cancelLabel}
+            {resolvedCancel}
           </button>
           <button
             type="button"
@@ -31,7 +35,7 @@ export function ConfirmModal({ open, title, message, confirmLabel = 'Hapus', can
             onClick={onConfirm}
             className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-700 hover:bg-red-800 text-white shadow-sm transition-colors disabled:opacity-60"
           >
-            {loading ? 'Memproses...' : confirmLabel}
+            {loading ? tr('Memproses...', 'Processing...') : resolvedConfirm}
           </button>
         </div>
       </div>

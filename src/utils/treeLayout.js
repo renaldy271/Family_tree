@@ -427,6 +427,7 @@ export function computeFamilyTreeLayout({
         row: n.row,
         y: n.y,
         label: n.member?.generation_name ? `Gen ${n.member.generation_level}: ${n.member.generation_name}` : `Tingkat ${n.row + 1}`,
+        labelEn: n.member?.generation_name_en ? `Gen ${n.member.generation_level}: ${n.member.generation_name_en}` : `Level ${n.row + 1}`,
       });
     }
   }
@@ -546,6 +547,7 @@ function computeAncestorLayout(focus, memberMap, parentsOf, marriagesOf) {
         row: n.row,
         y: n.y,
         label: n.member?.generation_name ? `Gen ${n.member.generation_level}: ${n.member.generation_name}` : `Tingkat ${n.row + 1}`,
+        labelEn: n.member?.generation_name_en ? `Gen ${n.member.generation_level}: ${n.member.generation_name_en}` : `Level ${n.row + 1}`,
       });
     }
   }

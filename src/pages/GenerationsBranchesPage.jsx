@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { ConfirmModal } from '../components/ui/ConfirmModal.jsx';
 
 export function GenerationsPage({ generations = [], members = [], onRefresh, onSelectMember }) {
-  const { isAdmin, addToast } = useApp();
+  const { isAdmin, addToast, tr, lang } = useApp();
   const [editing, setEditing] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState({ level_number: '', name_id: '', name_en: '', description: '', color_hex: '#1B3B2B' });
@@ -35,10 +35,10 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
     try {
       if (editing) {
         await apiRequest(`/api/generations/${editing.id}`, { method: 'PUT', body: JSON.stringify(form) });
-        addToast('Generasi diperbarui.', 'success');
+        addToast(tr('Generasi diperbarui.', 'Generation updated.'), 'success');
       } else {
         await apiRequest('/api/generations', { method: 'POST', body: JSON.stringify(form) });
-        addToast('Generasi baru ditambahkan.', 'success');
+        addToast(tr('Generasi baru ditambahkan.', 'New generation added.'), 'success');
       }
       setFormOpen(false);
       onRefresh();
@@ -51,7 +51,7 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
     if (!deleteTarget) return;
     try {
       await apiRequest(`/api/generations/${deleteTarget.id}`, { method: 'DELETE' });
-      addToast('Generasi dihapus.', 'success');
+      addToast(tr('Generasi dihapus.', 'Generation deleted.'), 'success');
       setDeleteTarget(null);
       onRefresh();
     } catch (err) {
@@ -63,9 +63,9 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Struktur Generasi Dinamis</h1>
+          <h1 className="text-3xl font-bold">{tr('Struktur Generasi Dinamis', 'Dynamic Generation Structure')}</h1>
           <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">
-            Kelola tingkatan generasi dari leluhur hingga cicit tanpa batas jumlah generasi.
+            {tr('Kelola tingkatan generasi dari leluhur hingga cicit tanpa batas jumlah generasi.', 'Manage unlimited generation levels from ancestors to youngest descendants.')}
           </p>
         </div>
         {isAdmin && (
@@ -73,17 +73,17 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
             onClick={openCreate}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2]"
           >
-            <Plus className="w-4 h-4" /> Tambah Generasi
+            <Plus className="w-4 h-4" /> {tr('Tambah Generasi', 'Add Generation')}
           </button>
         )}
       </div>
 
       {formOpen && isAdmin && (
         <form onSubmit={handleSave} className="p-5 rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-sm space-y-3">
-          <h3 className="text-xl font-bold">{editing ? 'Edit Generasi' : 'Tambah Generasi Baru'}</h3>
+          <h3 className="text-xl font-bold">{editing ? tr('Edit Generasi', 'Edit Generation') : tr('Tambah Generasi Baru', 'Add New Generation')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-semibold mb-1">Tingkat Ke-*</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Tingkat Ke-*', 'Level # *')}</label>
               <input
                 type="number"
                 min={1}
@@ -94,7 +94,7 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Label Indonesia *</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Label Indonesia *', 'Indonesian Label *')}</label>
               <input
                 type="text"
                 required
@@ -105,17 +105,17 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Label Inggris</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Label Inggris', 'English Label')}</label>
               <input
                 type="text"
-                placeholder="Misal: Great-Grandchildren"
+                placeholder="E.g.: Great-Grandchildren"
                 value={form.name_en}
                 onChange={(e) => setForm({ ...form, name_en: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Warna Penanda</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Warna Penanda', 'Badge Color')}</label>
               <input
                 type="color"
                 value={form.color_hex}
@@ -125,7 +125,7 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Deskripsi</label>
+            <label className="block text-xs font-semibold mb-1">{tr('Deskripsi', 'Description')}</label>
             <input
               type="text"
               value={form.description}
@@ -135,10 +135,10 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
           </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setFormOpen(false)} className="px-3.5 py-2 rounded-xl text-xs font-medium border border-[#E4DDD0]">
-              Batal
+              {tr('Batal', 'Cancel')}
             </button>
             <button type="submit" className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B3B2B] text-white">
-              Simpan
+              {tr('Simpan', 'Save')}
             </button>
           </div>
         </form>
@@ -162,7 +162,7 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
                   </div>
                   <div>
                     <h3 className="text-xl font-bold">
-                      Generasi {g.level_number}: {g.name_id}
+                      {tr('Generasi', 'Generation')} {g.level_number}: {lang === 'en' ? g.name_en : g.name_id}
                     </h3>
                     <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">{g.description || g.name_en}</p>
                   </div>
@@ -170,7 +170,7 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
 
                 <div className="flex items-center gap-2">
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F1ECE1] dark:bg-[#1A2923]">
-                    {genMembers.length} Anggota
+                    {genMembers.length} {tr('Anggota', 'Members')}
                   </span>
                   {isAdmin && (
                     <>
@@ -206,8 +206,11 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Hapus Generasi?"
-        message={`Generasi "${deleteTarget?.name_id}" akan dihapus. Anggota di dalamnya tetap tersimpan namun label generasinya menjadi kosong.`}
+        title={tr('Hapus Generasi?', 'Delete Generation?')}
+        message={tr(
+          `Generasi "${deleteTarget?.name_id}" akan dihapus. Anggota di dalamnya tetap tersimpan namun label generasinya menjadi kosong.`,
+          `Generation "${deleteTarget?.name_en || deleteTarget?.name_id}" will be deleted. Existing members remain stored without a generation label.`
+        )}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />
@@ -216,7 +219,7 @@ export function GenerationsPage({ generations = [], members = [], onRefresh, onS
 }
 
 export function BranchesPage({ branches = [], members = [], onRefresh, onSelectMember, onOpenBranchTree, openCreateImmediately = false }) {
-  const { isAdmin, addToast } = useApp();
+  const { isAdmin, addToast, tr } = useApp();
   const [formOpen, setFormOpen] = useState(openCreateImmediately);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ code: '', name: '', description: '', root_member_id: '', color_hex: '#1A2B42' });
@@ -245,10 +248,10 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
     try {
       if (editing) {
         await apiRequest(`/api/branches/${editing.id}`, { method: 'PUT', body: JSON.stringify(form) });
-        addToast('Cabang keluarga diperbarui.', 'success');
+        addToast(tr('Cabang keluarga diperbarui.', 'Family branch updated.'), 'success');
       } else {
         await apiRequest('/api/branches', { method: 'POST', body: JSON.stringify(form) });
-        addToast('Cabang keluarga baru dibuat.', 'success');
+        addToast(tr('Cabang keluarga baru dibuat.', 'New family branch created.'), 'success');
       }
       setFormOpen(false);
       onRefresh();
@@ -261,7 +264,7 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
     if (!deleteTarget) return;
     try {
       await apiRequest(`/api/branches/${deleteTarget.id}`, { method: 'DELETE' });
-      addToast('Cabang keluarga dihapus.', 'success');
+      addToast(tr('Cabang keluarga dihapus.', 'Family branch deleted.'), 'success');
       setDeleteTarget(null);
       onRefresh();
     } catch (err) {
@@ -273,9 +276,9 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Cabang Keluarga</h1>
+          <h1 className="text-3xl font-bold">{tr('Cabang Keluarga', 'Family Branches')}</h1>
           <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">
-            Kelola garis keturunan cabang keluarga besar beserta tokoh pendiri dan anggotanya.
+            {tr('Kelola garis keturunan cabang keluarga besar beserta tokoh pendiri dan anggotanya.', 'Manage extended family branches along with their founders and members.')}
           </p>
         </div>
         {isAdmin && (
@@ -283,39 +286,39 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
             onClick={openCreate}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2]"
           >
-            <Plus className="w-4 h-4" /> Buat Cabang Baru
+            <Plus className="w-4 h-4" /> {tr('Buat Cabang Baru', 'Create New Branch')}
           </button>
         )}
       </div>
 
       {formOpen && isAdmin && (
         <form onSubmit={handleSave} className="p-5 rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-sm space-y-3">
-          <h3 className="text-xl font-bold">{editing ? 'Edit Cabang Keluarga' : 'Buat Cabang Keluarga Baru'}</h3>
+          <h3 className="text-xl font-bold">{editing ? tr('Edit Cabang Keluarga', 'Edit Family Branch') : tr('Buat Cabang Keluarga Baru', 'Create New Family Branch')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-semibold mb-1">Kode Cabang *</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Kode Cabang *', 'Branch Code *')}</label>
               <input
                 type="text"
                 required
-                placeholder="Misal: SBY"
+                placeholder="E.g.: SBY"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold mb-1">Nama Cabang *</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Nama Cabang *', 'Branch Name *')}</label>
               <input
                 type="text"
                 required
-                placeholder="Misal: Cabang Surabaya"
+                placeholder={tr('Misal: Cabang Surabaya', 'E.g.: Surabaya Branch')}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Warna</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Warna', 'Color')}</label>
               <input
                 type="color"
                 value={form.color_hex}
@@ -326,20 +329,20 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold mb-1">Tokoh Perintis Cabang</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Tokoh Perintis Cabang', 'Branch Founder')}</label>
               <select
                 value={form.root_member_id}
                 onChange={(e) => setForm({ ...form, root_member_id: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
               >
-                <option value="">-- Pilih Anggota --</option>
+                <option value="">{tr('-- Pilih Anggota --', '-- Select Member --')}</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>{m.full_name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Deskripsi Cabang</label>
+              <label className="block text-xs font-semibold mb-1">{tr('Deskripsi Cabang', 'Branch Description')}</label>
               <input
                 type="text"
                 value={form.description}
@@ -350,10 +353,10 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
           </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setFormOpen(false)} className="px-3.5 py-2 rounded-xl text-xs font-medium border border-[#E4DDD0]">
-              Batal
+              {tr('Batal', 'Cancel')}
             </button>
             <button type="submit" className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B3B2B] text-white">
-              Simpan Cabang
+              {tr('Simpan Cabang', 'Save Branch')}
             </button>
           </div>
         </form>
@@ -376,7 +379,7 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
                     <div>
                       <h3 className="text-xl font-bold">{b.name}</h3>
                       {b.root_member_name && (
-                        <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">Perintis: {b.root_member_name}</p>
+                        <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">{tr('Perintis:', 'Founder:')} {b.root_member_name}</p>
                       )}
                     </div>
                   </div>
@@ -403,21 +406,21 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
                     </button>
                   ))}
                   {bMembers.length > 8 && (
-                    <span className="px-2 py-1 text-xs text-[#52615A]">+{bMembers.length - 8} lainnya</span>
+                    <span className="px-2 py-1 text-xs text-[#52615A]">+{bMembers.length - 8} {tr('lainnya', 'more')}</span>
                   )}
                 </div>
               </div>
 
               <div className="pt-3 border-t border-[#F1ECE1] dark:border-[#263830] flex items-center justify-between text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <Users className="w-4 h-4 text-[#B0893E]" /> {bMembers.length} Anggota
+                  <Users className="w-4 h-4 text-[#B0893E]" /> {bMembers.length} {tr('Anggota', 'Members')}
                 </span>
                 <button
                   type="button"
                   onClick={() => onOpenBranchTree && onOpenBranchTree(b.id)}
                   className="inline-flex items-center gap-1.5 font-semibold text-[#1B3B2B] dark:text-[#D4AE60] hover:underline"
                 >
-                  <GitBranch className="w-3.5 h-3.5" /> Lihat Pohon Cabang
+                  <GitBranch className="w-3.5 h-3.5" /> {tr('Lihat Pohon Cabang', 'View Branch Tree')}
                 </button>
               </div>
             </div>
@@ -427,8 +430,8 @@ export function BranchesPage({ branches = [], members = [], onRefresh, onSelectM
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Hapus Cabang Keluarga?"
-        message={`Cabang "${deleteTarget?.name}" akan dihapus.`}
+        title={tr('Hapus Cabang Keluarga?', 'Delete Family Branch?')}
+        message={tr(`Cabang "${deleteTarget?.name}" akan dihapus.`, `Branch "${deleteTarget?.name}" will be deleted.`)}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

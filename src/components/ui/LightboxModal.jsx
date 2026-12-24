@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, Calendar, Tag, Eye } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
 export function LightboxModal({ photos = [], index = 0, onClose, onChangeIndex }) {
+  const { tr, lang } = useApp();
   const photo = photos[index];
 
   useEffect(() => {
@@ -64,16 +66,16 @@ export function LightboxModal({ photos = [], index = 0, onClose, onChangeIndex }
       </div>
 
       <div className="px-6 py-4 bg-black/60 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-white/85 max-w-2xl">{photo.description || photo.extra_notes || 'Dokumentasi keluarga'}</p>
+        <p className="text-white/85 max-w-2xl">{photo.description || photo.extra_notes || tr('Dokumentasi keluarga', 'Family documentation')}</p>
         <div className="flex flex-wrap items-center gap-4 text-xs text-white/70">
           {photo.photo_date && (
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" /> {photo.photo_date}
             </span>
           )}
-          {photo.category_name && (
+          {(photo.category_name || photo.category_name_en) && (
             <span className="inline-flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5" /> {photo.category_name}
+              <Tag className="w-3.5 h-3.5" /> {(lang === 'en' ? photo.category_name_en : photo.category_name) || photo.category_name}
             </span>
           )}
           <span className="inline-flex items-center gap-1.5 uppercase tracking-wider">

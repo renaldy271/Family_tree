@@ -22,7 +22,10 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem('ftms_lang', lang);
+    document.documentElement.lang = lang;
   }, [lang]);
+
+  const tr = useCallback((idText, enText) => (lang === 'en' ? enText : idText), [lang]);
 
   const addToast = useCallback((message, type = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -88,7 +91,7 @@ export function AppProvider({ children }) {
     });
     setStoredToken(data.token);
     setUser(data.user);
-    addToast(`Selamat datang, ${data.user.full_name}!`, 'success');
+    addToast(lang === 'en' ? `Welcome, ${data.user.full_name}!` : `Selamat datang, ${data.user.full_name}!`, 'success');
     fetchNotifications();
     return data.user;
   };
@@ -117,6 +120,7 @@ export function AppProvider({ children }) {
         authReady,
         lang,
         setLang,
+        tr,
         darkMode,
         setDarkMode,
         t,

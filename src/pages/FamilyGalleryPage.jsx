@@ -12,7 +12,7 @@ export function FamilyGalleryPage({
   onOpenUpload,
   refreshTrigger = 0,
 }) {
-  const { isAdmin, addToast } = useApp();
+  const { isAdmin, addToast, tr, lang } = useApp();
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [categoryId, setCategoryId] = useState('');
@@ -61,7 +61,7 @@ export function FamilyGalleryPage({
           is_primary: editingPhoto.is_primary,
         }),
       });
-      addToast('Metadata foto diperbarui.', 'success');
+      addToast(tr('Metadata foto diperbarui.', 'Photo metadata updated.'), 'success');
       setEditingPhoto(null);
       loadPhotos();
     } catch (err) {
@@ -73,7 +73,7 @@ export function FamilyGalleryPage({
     if (!deleteTarget) return;
     try {
       await apiRequest(`/api/photos/${deleteTarget.id}`, { method: 'DELETE' });
-      addToast('Foto berhasil dihapus.', 'success');
+      addToast(tr('Foto berhasil dihapus.', 'Photo deleted successfully.'), 'success');
       setDeleteTarget(null);
       loadPhotos();
     } catch (err) {
@@ -85,9 +85,12 @@ export function FamilyGalleryPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Galeri Keluarga & Arsip Foto</h1>
+          <h1 className="text-3xl font-bold">{tr('Galeri Keluarga & Arsip Foto', 'Family Gallery & Photo Archive')}</h1>
           <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">
-            Dokumentasi foto keluarga besar, generasi, cabang daerah, acara keluarga, dan arsip sejarah.
+            {tr(
+              'Dokumentasi foto keluarga besar, generasi, cabang daerah, acara keluarga, dan arsip sejarah.',
+              'Extended family photos, generations, regional branches, family events, and historical archives.'
+            )}
           </p>
         </div>
         {isAdmin && (
@@ -95,7 +98,7 @@ export function FamilyGalleryPage({
             onClick={onOpenUpload}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2]"
           >
-            <ImagePlus className="w-4 h-4" /> Unggah Foto Baru
+            <ImagePlus className="w-4 h-4" /> {tr('Unggah Foto Baru', 'Upload New Photo')}
           </button>
         )}
       </div>
@@ -114,7 +117,7 @@ export function FamilyGalleryPage({
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari judul foto atau nama anggota..."
+            placeholder={tr('Cari judul foto atau nama anggota...', 'Search photo title or member name...')}
             className="w-full pl-9 pr-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           />
         </form>
@@ -124,9 +127,9 @@ export function FamilyGalleryPage({
           onChange={(e) => setCategoryId(e.target.value)}
           className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
         >
-          <option value="">Semua Kategori</option>
+          <option value="">{tr('Semua Kategori', 'All Categories')}</option>
           {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name_id}</option>
+            <option key={c.id} value={c.id}>{lang === 'en' ? c.name_en : c.name_id}</option>
           ))}
         </select>
 
@@ -135,7 +138,7 @@ export function FamilyGalleryPage({
           onChange={(e) => setBranchId(e.target.value)}
           className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
         >
-          <option value="">Semua Cabang</option>
+          <option value="">{tr('Semua Cabang', 'All Branches')}</option>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>{b.name}</option>
           ))}
@@ -146,9 +149,9 @@ export function FamilyGalleryPage({
           onChange={(e) => setGenId(e.target.value)}
           className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
         >
-          <option value="">Semua Generasi</option>
+          <option value="">{tr('Semua Generasi', 'All Generations')}</option>
           {generations.map((g) => (
-            <option key={g.id} value={g.id}>Gen {g.level_number}: {g.name_id}</option>
+            <option key={g.id} value={g.id}>Gen {g.level_number}: {lang === 'en' ? g.name_en : g.name_id}</option>
           ))}
         </select>
       </div>
@@ -156,7 +159,7 @@ export function FamilyGalleryPage({
       {/* Edit Metadata Inline Modal */}
       {editingPhoto && isAdmin && (
         <form onSubmit={handleSaveMeta} className="p-5 rounded-2xl bg-white dark:bg-[#14201B] border-2 border-[#B0893E] shadow-lg space-y-3">
-          <h3 className="text-lg font-bold">Edit Metadata Foto</h3>
+          <h3 className="text-lg font-bold">{tr('Edit Metadata Foto', 'Edit Photo Metadata')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
@@ -170,9 +173,9 @@ export function FamilyGalleryPage({
               onChange={(e) => setEditingPhoto({ ...editingPhoto, category_id: e.target.value })}
               className="px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
             >
-              <option value="">Kategori</option>
+              <option value="">{tr('Kategori', 'Category')}</option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name_id}</option>
+                <option key={c.id} value={c.id}>{lang === 'en' ? c.name_en : c.name_id}</option>
               ))}
             </select>
             <select
@@ -180,24 +183,24 @@ export function FamilyGalleryPage({
               onChange={(e) => setEditingPhoto({ ...editingPhoto, visibility: e.target.value })}
               className="px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
             >
-              <option value="public">Publik</option>
-              <option value="family_only">Khusus Keluarga</option>
-              <option value="admin_only">Hanya Admin</option>
+              <option value="public">{tr('Publik', 'Public')}</option>
+              <option value="family_only">{tr('Khusus Keluarga', 'Family Only')}</option>
+              <option value="admin_only">{tr('Hanya Admin', 'Admin Only')}</option>
             </select>
           </div>
           <textarea
             rows={2}
             value={editingPhoto.description || ''}
             onChange={(e) => setEditingPhoto({ ...editingPhoto, description: e.target.value })}
-            placeholder="Deskripsi foto..."
+            placeholder={tr('Deskripsi foto...', 'Photo description...')}
             className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           />
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setEditingPhoto(null)} className="px-3.5 py-1.5 rounded-xl text-xs border border-[#E4DDD0]">
-              Batal
+              {tr('Batal', 'Cancel')}
             </button>
             <button type="submit" className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#1B3B2B] text-white">
-              Simpan Metadata
+              {tr('Simpan Metadata', 'Save Metadata')}
             </button>
           </div>
         </form>
@@ -205,10 +208,10 @@ export function FamilyGalleryPage({
 
       {/* Gallery Grid */}
       {loading ? (
-        <div className="p-10 text-center text-sm text-[#52615A]">Memuat galeri foto...</div>
+        <div className="p-10 text-center text-sm text-[#52615A]">{tr('Memuat galeri foto...', 'Loading photo gallery...')}</div>
       ) : photos.length === 0 ? (
         <div className="p-10 text-center rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] text-sm text-[#52615A]">
-          Belum ada foto pada filter ini.
+          {tr('Belum ada foto pada filter ini.', 'No photos match this filter.')}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -222,9 +225,9 @@ export function FamilyGalleryPage({
                   onClick={() => setLightboxIdx(idx)}
                   className="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300"
                 />
-                {p.category_name && (
+                {(p.category_name || p.category_name_en) && (
                   <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-xs">
-                    {p.category_name}
+                    {(lang === 'en' ? p.category_name_en : p.category_name) || p.category_name}
                   </span>
                 )}
                 {isAdmin && (
@@ -271,7 +274,7 @@ export function FamilyGalleryPage({
               <div className="p-3.5">
                 <h4 className="font-bold text-sm truncate">{p.title}</h4>
                 <p className="text-xs text-[#52615A] dark:text-[#A3B3AC] mt-0.5 line-clamp-2">
-                  {p.description || p.member_name || 'Arsip dokumentasi keluarga'}
+                  {p.description || p.member_name || tr('Arsip dokumentasi keluarga', 'Family documentation archive')}
                 </p>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-[#52615A] dark:text-[#A3B3AC]">
                   <span>{p.photo_date || '—'}</span>
@@ -294,8 +297,8 @@ export function FamilyGalleryPage({
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Hapus Foto dari Galeri?"
-        message={`Anda yakin ingin menghapus foto "${deleteTarget?.title}"?`}
+        title={tr('Hapus Foto dari Galeri?', 'Delete Photo from Gallery?')}
+        message={tr(`Anda yakin ingin menghapus foto "${deleteTarget?.title}"?`, `Are you sure you want to delete photo "${deleteTarget?.title}"?`)}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

@@ -26,7 +26,7 @@ export function MembersPage({
   refreshTrigger = 0,
   onDataChanged,
 }) {
-  const { isAdmin, user, addToast, t } = useApp();
+  const { isAdmin, user, addToast, t, tr, lang } = useApp();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -154,9 +154,12 @@ export function MembersPage({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Direktori Anggota Keluarga</h1>
+          <h1 className="text-3xl font-bold">{tr('Direktori Anggota Keluarga', 'Family Members Directory')}</h1>
           <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">
-            Pencarian, penyaringan generasi & cabang, dan pengelolaan profil anggota ({members.length} anggota).
+            {tr(
+              `Pencarian, penyaringan generasi & cabang, dan pengelolaan profil anggota (${members.length} anggota).`,
+              `Search, filter by generation & branch, and manage member profiles (${members.length} members).`
+            )}
           </p>
         </div>
 
@@ -177,7 +180,7 @@ export function MembersPage({
                 type="button"
                 onClick={handleDownloadTemplate}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#FAF7F2] dark:bg-[#1A2923] border border-[#B0893E]/50 text-[#8C6A2B] dark:text-[#D4AE60] hover:bg-[#F1ECE1]"
-                title="Unduh file template .xlsx beserta panduan kolom & daftar generasi/cabang"
+                title={tr('Unduh file template .xlsx beserta panduan kolom & daftar generasi/cabang', 'Download .xlsx template with column guide and generation/branch list')}
               >
                 <FileSpreadsheet className="w-4 h-4" /> {t.common.downloadTemplate}
               </button>
@@ -211,7 +214,7 @@ export function MembersPage({
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari nama lengkap, panggilan, kode, domisili, atau pekerjaan..."
+              placeholder={tr('Cari nama lengkap, panggilan, kode, domisili, atau pekerjaan...', 'Search full name, nickname, code, domicile, or occupation...')}
               className="w-full pl-10 pr-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
             />
           </div>
@@ -219,14 +222,14 @@ export function MembersPage({
             type="text"
             value={birthYear}
             onChange={(e) => setBirthYear(e.target.value)}
-            placeholder="Tahun lahir (mis. 1991)"
+            placeholder={tr('Tahun lahir (mis. 1991)', 'Birth year (e.g. 1991)')}
             className="w-40 px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           />
           <button
             type="submit"
             className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1A2B42] text-white hover:bg-[#132033] inline-flex items-center gap-1.5"
           >
-            <Filter className="w-4 h-4" /> Cari
+            <Filter className="w-4 h-4" /> {tr('Cari', 'Search')}
           </button>
         </div>
 
@@ -236,9 +239,9 @@ export function MembersPage({
             onChange={(e) => setGenFilter(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           >
-            <option value="">Semua Generasi</option>
+            <option value="">{tr('Semua Generasi', 'All Generations')}</option>
             {generations.map((g) => (
-              <option key={g.id} value={g.id}>Gen {g.level_number}: {g.name_id}</option>
+              <option key={g.id} value={g.id}>Gen {g.level_number}: {lang === 'en' ? g.name_en : g.name_id}</option>
             ))}
           </select>
 
@@ -247,7 +250,7 @@ export function MembersPage({
             onChange={(e) => setBranchFilter(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           >
-            <option value="">Semua Cabang</option>
+            <option value="">{tr('Semua Cabang', 'All Branches')}</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
@@ -258,9 +261,9 @@ export function MembersPage({
             onChange={(e) => setGenderFilter(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           >
-            <option value="">Semua Gender</option>
-            <option value="M">Laki-laki</option>
-            <option value="F">Perempuan</option>
+            <option value="">{tr('Semua Gender', 'All Genders')}</option>
+            <option value="M">{t.common.male}</option>
+            <option value="F">{t.common.female}</option>
           </select>
 
           <select
@@ -268,9 +271,9 @@ export function MembersPage({
             onChange={(e) => setAliveFilter(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           >
-            <option value="">Semua Status</option>
-            <option value="1">Masih Hidup</option>
-            <option value="0">Sudah Wafat</option>
+            <option value="">{tr('Semua Status', 'All Statuses')}</option>
+            <option value="1">{t.common.living}</option>
+            <option value="0">{t.common.deceased}</option>
           </select>
 
           <select
@@ -278,12 +281,12 @@ export function MembersPage({
             onChange={(e) => setSort(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs sm:text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
           >
-            <option value="gen_asc">Urut: Generasi Tertua</option>
-            <option value="name_asc">Urut: Nama A–Z</option>
-            <option value="name_desc">Urut: Nama Z–A</option>
-            <option value="birth_asc">Urut: Kelahiran Tertua</option>
-            <option value="birth_desc">Urut: Kelahiran Termuda</option>
-            <option value="newest">Urut: Baru Ditambahkan</option>
+            <option value="gen_asc">{tr('Urut: Generasi Tertua', 'Sort: Oldest Generation')}</option>
+            <option value="name_asc">{tr('Urut: Nama A–Z', 'Sort: Name A–Z')}</option>
+            <option value="name_desc">{tr('Urut: Nama Z–A', 'Sort: Name Z–A')}</option>
+            <option value="birth_asc">{tr('Urut: Kelahiran Tertua', 'Sort: Oldest Birth')}</option>
+            <option value="birth_desc">{tr('Urut: Kelahiran Termuda', 'Sort: Youngest Birth')}</option>
+            <option value="newest">{tr('Urut: Baru Ditambahkan', 'Sort: Recently Added')}</option>
           </select>
         </div>
       </form>
@@ -293,7 +296,7 @@ export function MembersPage({
         <div className="p-10 text-center text-sm text-[#52615A]">{t.common.loading}</div>
       ) : members.length === 0 ? (
         <div className="p-10 text-center rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] text-sm text-[#52615A]">
-          Tidak ada anggota yang cocok dengan filter pencarian.
+          {tr('Tidak ada anggota yang cocok dengan filter pencarian.', 'No members match your search filters.')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -316,7 +319,7 @@ export function MembersPage({
                           : 'bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300'
                       }`}
                     >
-                      {m.is_alive ? 'Hidup' : 'Wafat'}
+                      {m.is_alive ? t.common.living : t.common.deceased}
                     </span>
                   </div>
 
@@ -327,7 +330,7 @@ export function MembersPage({
                     {m.full_name}
                   </h3>
                   {m.nickname && (
-                    <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">Panggilan: {m.nickname}</p>
+                    <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">{tr('Panggilan:', 'Nickname:')} {m.nickname}</p>
                   )}
 
                   <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
@@ -343,7 +346,7 @@ export function MembersPage({
                     )}
                     {m.birth_date && (
                       <span className="px-2 py-0.5 rounded-lg bg-[#F1ECE1] dark:bg-[#1A2923]">
-                        Lahir {m.birth_date.slice(0, 4)}
+                        {tr('Lahir', 'Born')} {m.birth_date.slice(0, 4)}
                       </span>
                     )}
                   </div>
@@ -357,14 +360,14 @@ export function MembersPage({
                     onClick={() => onSelectMember(m.id)}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#FAF7F2] dark:bg-[#0D1512] hover:bg-[#F1ECE1] border border-[#E4DDD0] dark:border-[#263830]"
                   >
-                    <Eye className="w-3.5 h-3.5" /> Profil
+                    <Eye className="w-3.5 h-3.5" /> {tr('Profil', 'Profile')}
                   </button>
                   <button
                     type="button"
                     onClick={() => onLocateInTree(m.id)}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#FAF7F2] dark:bg-[#0D1512] hover:bg-[#F1ECE1] border border-[#E4DDD0] dark:border-[#263830]"
                   >
-                    <GitBranch className="w-3.5 h-3.5" /> Pohon
+                    <GitBranch className="w-3.5 h-3.5" /> {tr('Pohon', 'Tree')}
                   </button>
                 </div>
 
@@ -374,7 +377,7 @@ export function MembersPage({
                       type="button"
                       onClick={() => onEditMember(m)}
                       className="p-1.5 rounded-lg hover:bg-[#F1ECE1] dark:hover:bg-[#1A2923] text-[#1A2B42] dark:text-[#D4AE60]"
-                      title="Edit anggota"
+                      title={tr('Edit anggota', 'Edit member')}
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -382,7 +385,7 @@ export function MembersPage({
                       type="button"
                       onClick={() => setDeleteTarget(m)}
                       className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/50 text-red-700 dark:text-red-400"
-                      title="Hapus anggota"
+                      title={tr('Hapus anggota', 'Delete member')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -396,8 +399,11 @@ export function MembersPage({
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Hapus Anggota Keluarga?"
-        message={`Anda yakin ingin menghapus "${deleteTarget?.full_name}" dari silsilah? Seluruh tautan hubungan dan foto pribadinya juga akan terhapus permanen.`}
+        title={tr('Hapus Anggota Keluarga?', 'Delete Family Member?')}
+        message={tr(
+          `Anda yakin ingin menghapus "${deleteTarget?.full_name}" dari silsilah? Seluruh tautan hubungan dan foto pribadinya juga akan terhapus permanen.`,
+          `Are you sure you want to delete "${deleteTarget?.full_name}" from the family tree? All relationship links and personal photos will be permanently deleted.`
+        )}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}

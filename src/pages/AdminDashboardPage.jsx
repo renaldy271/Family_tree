@@ -23,7 +23,7 @@ export function AdminDashboardPage({
   onSelectMember,
   refreshTrigger = 0,
 }) {
-  const { t, addToast } = useApp();
+  const { t, tr, addToast } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -53,10 +53,10 @@ export function AdminDashboardPage({
 
   const s = data.stats;
   const statCards = [
-    { label: t.dashboard.totalMembers, value: s.total_members, sub: `${s.male_count} L • ${s.female_count} P`, icon: Users, color: 'bg-[#1B3B2B] text-[#FAF7F2]' },
-    { label: t.dashboard.totalGenerations, value: s.total_generations, sub: 'Tingkat Silsilah', icon: Layers, color: 'bg-[#1A2B42] text-[#FAF7F2]' },
-    { label: t.dashboard.totalBranches, value: s.total_branches, sub: 'Garis Keturunan', icon: GitBranch, color: 'bg-[#8C6A2B] text-[#FAF7F2]' },
-    { label: `${t.dashboard.livingCount} / ${t.dashboard.deceasedCount}`, value: `${s.living_count} / ${s.deceased_count}`, sub: `${s.total_photos} Foto • ${s.total_users} Akun`, icon: HeartPulse, color: 'bg-[#2E5A44] text-[#FAF7F2]' },
+    { label: t.dashboard.totalMembers, value: s.total_members, sub: `${s.male_count} ${tr('L', 'M')} • ${s.female_count} ${tr('P', 'F')}`, icon: Users, color: 'bg-[#1B3B2B] text-[#FAF7F2]' },
+    { label: t.dashboard.totalGenerations, value: s.total_generations, sub: tr('Tingkat Silsilah', 'Lineage Levels'), icon: Layers, color: 'bg-[#1A2B42] text-[#FAF7F2]' },
+    { label: t.dashboard.totalBranches, value: s.total_branches, sub: tr('Garis Keturunan', 'Family Lines'), icon: GitBranch, color: 'bg-[#8C6A2B] text-[#FAF7F2]' },
+    { label: `${t.dashboard.livingCount} / ${t.dashboard.deceasedCount}`, value: `${s.living_count} / ${s.deceased_count}`, sub: `${s.total_photos} ${tr('Foto', 'Photos')} • ${s.total_users} ${tr('Akun', 'Accounts')}`, icon: HeartPulse, color: 'bg-[#2E5A44] text-[#FAF7F2]' },
   ];
 
   const maxGenCount = Math.max(1, ...(data.generationBreakdown || []).map((g) => g.count));
@@ -67,7 +67,7 @@ export function AdminDashboardPage({
         <div>
           <h1 className="text-3xl font-bold text-[#14221C] dark:text-[#F3EFE6]">{t.dashboard.title}</h1>
           <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">
-            Ringkasan statistik keluarga, sebaran generasi, anggota terbaru, dan log aktivitas admin.
+            {tr('Ringkasan statistik keluarga, sebaran generasi, anggota terbaru, dan log aktivitas admin.', 'Summary of family statistics, generation distribution, recent members, and admin activity logs.')}
           </p>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function AdminDashboardPage({
           <UserPlus className="w-5 h-5 text-[#D4AE60] shrink-0" />
           <div>
             <div className="text-sm font-bold">{t.dashboard.addMember}</div>
-            <div className="text-[11px] opacity-80">Input profil baru</div>
+            <div className="text-[11px] opacity-80">{tr('Input profil baru', 'Create new profile')}</div>
           </div>
         </button>
         <button
@@ -91,7 +91,7 @@ export function AdminDashboardPage({
           <FolderPlus className="w-5 h-5 text-[#1A2B42] dark:text-[#D4AE60] shrink-0" />
           <div>
             <div className="text-sm font-bold">{t.dashboard.createBranch}</div>
-            <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">Kelola cabang baru</div>
+            <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">{tr('Kelola cabang baru', 'Manage branches')}</div>
           </div>
         </button>
         <button
@@ -101,7 +101,7 @@ export function AdminDashboardPage({
           <ImagePlus className="w-5 h-5 text-[#8C6A2B] dark:text-[#D4AE60] shrink-0" />
           <div>
             <div className="text-sm font-bold">{t.dashboard.uploadPhoto}</div>
-            <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">Multi-upload galeri</div>
+            <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">{tr('Multi-upload galeri', 'Multi-photo upload')}</div>
           </div>
         </button>
         <button
@@ -111,7 +111,7 @@ export function AdminDashboardPage({
           <Network className="w-5 h-5 text-[#1B3B2B] dark:text-emerald-400 shrink-0" />
           <div>
             <div className="text-sm font-bold">{t.dashboard.viewTree}</div>
-            <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">Visualisasi silsilah</div>
+            <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">{tr('Visualisasi silsilah', 'Lineage visualization')}</div>
           </div>
         </button>
       </div>
@@ -141,13 +141,13 @@ export function AdminDashboardPage({
       {/* Breakdown Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="rounded-2xl p-5 bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-xs">
-          <h3 className="text-xl font-bold mb-4">Sebaran Per Generasi</h3>
+          <h3 className="text-xl font-bold mb-4">{tr('Sebaran Per Generasi', 'Distribution by Generation')}</h3>
           <div className="space-y-3">
             {(data.generationBreakdown || []).map((g) => (
               <div key={g.id}>
                 <div className="flex justify-between text-xs font-semibold mb-1">
                   <span>Gen {g.level_number} — {g.name_id}</span>
-                  <span>{g.count} anggota</span>
+                  <span>{g.count} {tr('anggota', 'members')}</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-[#F1ECE1] dark:bg-[#1A2923] overflow-hidden">
                   <div
@@ -164,7 +164,7 @@ export function AdminDashboardPage({
         </div>
 
         <div className="rounded-2xl p-5 bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-xs">
-          <h3 className="text-xl font-bold mb-4">Sebaran Cabang Keluarga</h3>
+          <h3 className="text-xl font-bold mb-4">{tr('Sebaran Cabang Keluarga', 'Distribution by Branch')}</h3>
           <div className="space-y-3">
             {(data.branchBreakdown || []).map((b) => (
               <div
@@ -178,11 +178,11 @@ export function AdminDashboardPage({
                   />
                   <div>
                     <div className="text-sm font-bold">{b.name}</div>
-                    <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">Kode: {b.code}</div>
+                    <div className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">{tr('Kode:', 'Code:')} {b.code}</div>
                   </div>
                 </div>
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830]">
-                  {b.count} Anggota
+                  {b.count} {tr('Anggota', 'Members')}
                 </span>
               </div>
             ))}
@@ -232,7 +232,7 @@ export function AdminDashboardPage({
                   <span className="text-[10px] text-[#52615A] dark:text-[#A3B3AC]">{log.created_at}</span>
                 </div>
                 <p className="mt-1 text-[#14221C] dark:text-[#F3EFE6]">{log.summary}</p>
-                <p className="mt-0.5 text-[10px] text-[#52615A] dark:text-[#A3B3AC]">Oleh: {log.user_name}</p>
+                <p className="mt-0.5 text-[10px] text-[#52615A] dark:text-[#A3B3AC]">{tr('Oleh:', 'By:')} {log.user_name}</p>
               </div>
             ))}
           </div>

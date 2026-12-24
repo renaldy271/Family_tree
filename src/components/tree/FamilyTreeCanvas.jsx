@@ -26,7 +26,7 @@ export function FamilyTreeCanvas({
   compactPreview = false,
   onOpenFullTree = null,
 }) {
-  const { t, lang, addToast } = useApp();
+  const { t, lang, tr, addToast } = useApp();
   const containerRef = useRef(null);
 
   const [mode, setMode] = useState('full');
@@ -309,7 +309,7 @@ export function FamilyTreeCanvas({
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{m.full_name}</p>
                         <p className="text-[11px] text-[#52615A] dark:text-[#A3B3AC]">
-                          {m.generation_name || ''} {m.birth_date ? `• ${m.birth_date.slice(0, 4)}` : ''}
+                          {(lang === 'en' ? m.generation_name_en : m.generation_name) || m.generation_name || ''} {m.birth_date ? `• ${m.birth_date.slice(0, 4)}` : ''}
                         </p>
                       </div>
                     </button>
@@ -357,27 +357,27 @@ export function FamilyTreeCanvas({
         <div className="no-print px-5 py-3 bg-[#F1ECE1]/70 dark:bg-[#1A2923]/70 border-b border-[#E4DDD0] dark:border-[#263830] flex flex-wrap items-center gap-5 text-xs">
           <div className="flex items-center gap-2">
             <span className="w-3.5 h-3.5 rounded border-2 border-[#1B3B2B] bg-white inline-block" />
-            <span>Anggota Laki-laki</span>
+            <span>{tr('Anggota Laki-laki', 'Male Member')}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-3.5 h-3.5 rounded border-2 border-[#C59B43] bg-white inline-block" />
-            <span>Anggota Perempuan</span>
+            <span>{tr('Anggota Perempuan', 'Female Member')}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-6 h-0.5 bg-[#B0893E] inline-block" />
-            <span>Garis Horizontal: Pasangan Menikah</span>
+            <span>{tr('Garis Horizontal: Pasangan Menikah', 'Horizontal Line: Married Couple')}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-6 h-0.5 border-t-2 border-dashed border-[#B0893E] inline-block" />
-            <span>Pernikahan Terdahulu / Wafat</span>
+            <span>{tr('Pernikahan Terdahulu / Wafat', 'Past / Widowed Marriage')}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-0.5 h-4 bg-[#1B3B2B]/60 inline-block" />
-            <span>Garis Vertikal: Orang Tua → Anak</span>
+            <span>{tr('Garis Vertikal: Orang Tua → Anak', 'Vertical Line: Parent → Child')}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-stone-700 text-[10px]">†</span>
-            <span>Sudah Wafat</span>
+            <span>{tr('Sudah Wafat', 'Deceased')}</span>
           </div>
         </div>
       )}
@@ -397,7 +397,7 @@ export function FamilyTreeCanvas({
         {layout.nodes.length === 0 ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
             <GitBranch className="w-10 h-10 text-[#52615A]/40 mb-2" />
-            <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">Belum ada anggota dalam tampilan ini.</p>
+            <p className="text-sm text-[#52615A] dark:text-[#A3B3AC]">{tr('Belum ada anggota dalam tampilan ini.', 'No members in this view yet.')}</p>
           </div>
         ) : (
           <div
@@ -418,7 +418,7 @@ export function FamilyTreeCanvas({
                 className="absolute left-0 border-t border-dashed border-[#1B3B2B]/10 dark:border-[#D4AE60]/12 pointer-events-none"
               >
                 <span className="inline-block ml-3 -mt-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#FAF7F2]/90 dark:bg-[#0D1512]/90 text-[#52615A] dark:text-[#A3B3AC] border border-[#E4DDD0] dark:border-[#263830]">
-                  {gr.label}
+                  {lang === 'en' ? (gr.labelEn || gr.label) : gr.label}
                 </span>
               </div>
             ))}
@@ -538,7 +538,7 @@ export function FamilyTreeCanvas({
                         <span>{birthYear}{deathYear ? ` – ${deathYear}` : ''}</span>
                         {!m.is_alive && (
                           <span className="px-1 py-0.2 rounded bg-stone-200 dark:bg-stone-700 text-[9px] font-semibold">
-                            Wafat
+                            {t.common.deceased}
                           </span>
                         )}
                       </p>
@@ -557,7 +557,7 @@ export function FamilyTreeCanvas({
                     <button
                       type="button"
                       onClick={(e) => toggleCollapse(e, m.id)}
-                      title={node.isCollapsed ? 'Buka cabang keturunan' : 'Tutup cabang keturunan'}
+                      title={node.isCollapsed ? tr('Buka cabang keturunan', 'Expand descendant branch') : tr('Tutup cabang keturunan', 'Collapse descendant branch')}
                       className="no-print absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1B3B2B] text-[#FAF7F2] border border-[#FAF7F2] dark:border-[#0D1512] shadow-md hover:bg-[#142C20] flex items-center gap-0.5 z-10"
                     >
                       {node.isCollapsed ? (
@@ -621,7 +621,7 @@ export function FamilyTreeCanvas({
               onClick={onOpenFullTree}
               className="absolute bottom-4 right-4 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2] shadow-lg transition-transform hover:scale-[1.02]"
             >
-              Buka Silsilah Lengkap →
+              {tr('Buka Silsilah Lengkap →', 'Open Full Family Tree →')}
             </button>
           )
         )}

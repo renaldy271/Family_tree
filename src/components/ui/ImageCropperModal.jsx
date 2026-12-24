@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ZoomIn, ZoomOut, RotateCcw, Check, X } from 'lucide-react';
+import { useApp } from '../../context/AppContext.jsx';
 
 export function ImageCropperModal({ file, onCancel, onConfirm }) {
+  const { tr } = useApp();
   const canvasRef = useRef(null);
   const [imgObj, setImgObj] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -110,13 +112,13 @@ export function ImageCropperModal({ file, onCancel, onConfirm }) {
     <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">
       <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-2xl p-5">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xl font-bold">Sesuaikan Foto Profil</h3>
+          <h3 className="text-xl font-bold">{tr('Sesuaikan Foto Profil', 'Adjust Profile Photo')}</h3>
           <button onClick={onCancel} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">
             <X className="w-5 h-5" />
           </button>
         </div>
         <p className="text-xs text-[#52615A] dark:text-[#A3B3AC] mb-4">
-          Geser foto untuk memposisikan wajah di tengah lingkaran dan atur zoom sebelum menyimpan.
+          {tr('Geser foto untuk memposisikan wajah di tengah lingkaran dan atur zoom sebelum menyimpan.', 'Drag the photo to center the face inside the circle and adjust zoom before saving.')}
         </p>
 
         <div className="flex justify-center">
@@ -151,7 +153,7 @@ export function ImageCropperModal({ file, onCancel, onConfirm }) {
               setOffset({ x: 0, y: 0 });
             }}
             className="p-1.5 rounded-lg border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1] dark:hover:bg-[#1A2923]"
-            title="Reset posisi"
+            title={tr('Reset posisi', 'Reset position')}
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -163,7 +165,7 @@ export function ImageCropperModal({ file, onCancel, onConfirm }) {
             onClick={onCancel}
             className="px-4 py-2 rounded-xl text-sm font-medium border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1] dark:hover:bg-[#1A2923]"
           >
-            Batal
+            {tr('Batal', 'Cancel')}
           </button>
           <button
             type="button"
@@ -172,7 +174,7 @@ export function ImageCropperModal({ file, onCancel, onConfirm }) {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2] shadow-sm"
           >
             <Check className="w-4 h-4" />
-            {saving ? 'Menyimpan...' : 'Gunakan Foto Ini'}
+            {saving ? tr('Menyimpan...', 'Saving...') : tr('Gunakan Foto Ini', 'Use This Photo')}
           </button>
         </div>
       </div>

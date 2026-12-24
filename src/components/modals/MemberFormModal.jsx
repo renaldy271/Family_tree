@@ -6,7 +6,7 @@ import { ImageCropperModal } from '../ui/ImageCropperModal.jsx';
 import { useApp } from '../../context/AppContext.jsx';
 
 export function MemberFormModal({ open, member = null, generations = [], branches = [], allMembers = [], onClose, onSaved }) {
-  const { addToast } = useApp();
+  const { addToast, tr, lang } = useApp();
   const isEdit = Boolean(member?.id);
 
   const [form, setForm] = useState({
@@ -165,7 +165,12 @@ export function MemberFormModal({ open, member = null, generations = [], branche
         await uploadWithProgress('/api/photos/upload', fd);
       }
 
-      addToast(isEdit ? 'Profil anggota diperbarui.' : 'Anggota baru berhasil ditambahkan.', 'success');
+      addToast(
+        isEdit
+          ? tr('Profil anggota diperbarui.', 'Member profile updated.')
+          : tr('Anggota baru berhasil ditambahkan.', 'New member added successfully.'),
+        'success'
+      );
       onSaved();
       onClose();
     } catch (err) {
@@ -180,8 +185,12 @@ export function MemberFormModal({ open, member = null, generations = [], branche
       <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl bg-white dark:bg-[#14201B] border border-[#E4DDD0] dark:border-[#263830] shadow-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E4DDD0] dark:border-[#263830] bg-[#FAF7F2] dark:bg-[#0D1512] flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold">{isEdit ? `Edit Anggota — ${member.member_code}` : 'Tambah Anggota Keluarga Baru'}</h2>
-            <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">Lengkapi informasi personal, posisi generasi, dan profil foto.</p>
+            <h2 className="text-2xl font-bold">
+              {isEdit ? `${tr('Edit Anggota', 'Edit Member')} — ${member.member_code}` : tr('Tambah Anggota Keluarga Baru', 'Add New Family Member')}
+            </h2>
+            <p className="text-xs text-[#52615A] dark:text-[#A3B3AC]">
+              {tr('Lengkapi informasi personal, posisi generasi, dan profil foto.', 'Complete personal information, generation placement, and profile photo.')}
+            </p>
           </div>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10">
             <X className="w-5 h-5" />
@@ -204,14 +213,14 @@ export function MemberFormModal({ open, member = null, generations = [], branche
               size="xl"
             />
             <div className="flex-1 min-w-[200px]">
-              <h4 className="text-sm font-bold">Foto Profil Anggota</h4>
+              <h4 className="text-sm font-bold">{tr('Foto Profil Anggota', 'Member Profile Photo')}</h4>
               <p className="text-xs text-[#52615A] dark:text-[#A3B3AC] mb-2.5">
-                Format JPG, JPEG, PNG, atau WEBP. Mendukung crop, zoom, dan preview sebelum disimpan.
+                {tr('Format JPG, JPEG, PNG, atau WEBP. Mendukung crop, zoom, dan preview sebelum disimpan.', 'JPG, JPEG, PNG, or WEBP format. Supports crop, zoom, and preview before saving.')}
               </p>
               <div className="flex flex-wrap gap-2">
                 <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2] cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
-                  Pilih & Crop Foto
+                  {tr('Pilih & Crop Foto', 'Choose & Crop Photo')}
                   <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" onChange={handleFilePick} className="hidden" />
                 </label>
                 {(photoPreviewUrl && !removeExistingPhoto) && (
@@ -224,7 +233,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-red-300 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300"
                   >
-                    <Trash2 className="w-3.5 h-3.5" /> Hapus Foto
+                    <Trash2 className="w-3.5 h-3.5" /> {tr('Hapus Foto', 'Remove Photo')}
                   </button>
                 )}
               </div>
@@ -234,11 +243,11 @@ export function MemberFormModal({ open, member = null, generations = [], branche
           {/* Section A: Personal Info */}
           <div>
             <h3 className="text-lg font-bold border-b border-[#E4DDD0] dark:border-[#263830] pb-1.5 mb-3">
-              A. Informasi Personal
+              {tr('A. Informasi Personal', 'A. Personal Information')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold mb-1">Nama Lengkap *</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Nama Lengkap *', 'Full Name *')}</label>
                 <input
                   type="text"
                   required
@@ -248,7 +257,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Nama Panggilan</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Nama Panggilan', 'Nickname')}</label>
                 <input
                   type="text"
                   value={form.nickname}
@@ -257,18 +266,18 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Jenis Kelamin *</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Jenis Kelamin *', 'Gender *')}</label>
                 <select
                   value={form.gender}
                   onChange={(e) => setForm({ ...form, gender: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                 >
-                  <option value="M">Laki-laki</option>
-                  <option value="F">Perempuan</option>
+                  <option value="M">{tr('Laki-laki', 'Male')}</option>
+                  <option value="F">{tr('Perempuan', 'Female')}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Tempat Lahir</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Tempat Lahir', 'Birth Place')}</label>
                 <input
                   type="text"
                   value={form.birth_place}
@@ -277,7 +286,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Tanggal Lahir</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Tanggal Lahir', 'Birth Date')}</label>
                 <input
                   type="date"
                   value={form.birth_date}
@@ -286,7 +295,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Status Kehidupan</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Status Kehidupan', 'Life Status')}</label>
                 <div className="flex items-center gap-4 pt-1.5">
                   <label className="inline-flex items-center gap-1.5 text-sm cursor-pointer">
                     <input
@@ -294,7 +303,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                       checked={form.is_alive && !form.death_date}
                       onChange={() => setForm({ ...form, is_alive: true, death_date: '' })}
                     />
-                    Masih Hidup
+                    {tr('Masih Hidup', 'Living')}
                   </label>
                   <label className="inline-flex items-center gap-1.5 text-sm cursor-pointer">
                     <input
@@ -302,13 +311,13 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                       checked={!form.is_alive || Boolean(form.death_date)}
                       onChange={() => setForm({ ...form, is_alive: false })}
                     />
-                    Wafat
+                    {tr('Wafat', 'Deceased')}
                   </label>
                 </div>
               </div>
               {(!form.is_alive || form.death_date) && (
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Tanggal Meninggal</label>
+                  <label className="block text-xs font-semibold mb-1">{tr('Tanggal Meninggal', 'Death Date')}</label>
                   <input
                     type="date"
                     value={form.death_date}
@@ -318,7 +327,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 </div>
               )}
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold mb-1">Biografi Singkat</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Biografi Singkat', 'Short Biography')}</label>
                 <textarea
                   rows={2}
                   value={form.biography}
@@ -332,32 +341,32 @@ export function MemberFormModal({ open, member = null, generations = [], branche
           {/* Section B: Family Position */}
           <div>
             <h3 className="text-lg font-bold border-b border-[#E4DDD0] dark:border-[#263830] pb-1.5 mb-3">
-              B. Posisi Silsilah & Cabang
+              {tr('B. Posisi Silsilah & Cabang', 'B. Lineage & Branch Position')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold mb-1">Generasi</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Generasi', 'Generation')}</label>
                 <select
                   value={form.generation_id}
                   onChange={(e) => setForm({ ...form, generation_id: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                 >
-                  <option value="">-- Pilih Generasi --</option>
+                  <option value="">{tr('-- Pilih Generasi --', '-- Select Generation --')}</option>
                   {generations.map((g) => (
                     <option key={g.id} value={g.id}>
-                      Generasi {g.level_number}: {g.name_id}
+                      {tr('Generasi', 'Generation')} {g.level_number}: {lang === 'en' ? g.name_en : g.name_id}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Cabang Keluarga</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Cabang Keluarga', 'Family Branch')}</label>
                 <select
                   value={form.branch_id}
                   onChange={(e) => setForm({ ...form, branch_id: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                 >
-                  <option value="">-- Pilih Cabang --</option>
+                  <option value="">{tr('-- Pilih Cabang --', '-- Select Branch --')}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name} ({b.code})
@@ -369,39 +378,39 @@ export function MemberFormModal({ open, member = null, generations = [], branche
               {!isEdit && (
                 <>
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Ayah (Opsional)</label>
+                    <label className="block text-xs font-semibold mb-1">{tr('Ayah (Opsional)', 'Father (Optional)')}</label>
                     <select
                       value={form.father_id}
                       onChange={(e) => setForm({ ...form, father_id: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                     >
-                      <option value="">-- Belum Ditautkan --</option>
+                      <option value="">{tr('-- Belum Ditautkan --', '-- Not Linked Yet --')}</option>
                       {allMembers.filter((m) => m.gender === 'M').map((m) => (
                         <option key={m.id} value={m.id}>{m.full_name}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Ibu (Opsional)</label>
+                    <label className="block text-xs font-semibold mb-1">{tr('Ibu (Opsional)', 'Mother (Optional)')}</label>
                     <select
                       value={form.mother_id}
                       onChange={(e) => setForm({ ...form, mother_id: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                     >
-                      <option value="">-- Belum Ditautkan --</option>
+                      <option value="">{tr('-- Belum Ditautkan --', '-- Not Linked Yet --')}</option>
                       {allMembers.filter((m) => m.gender === 'F').map((m) => (
                         <option key={m.id} value={m.id}>{m.full_name}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Pasangan (Opsional)</label>
+                    <label className="block text-xs font-semibold mb-1">{tr('Pasangan (Opsional)', 'Spouse (Optional)')}</label>
                     <select
                       value={form.spouse_id}
                       onChange={(e) => setForm({ ...form, spouse_id: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl text-sm bg-[#FAF7F2] dark:bg-[#0D1512] border border-[#E4DDD0] dark:border-[#263830]"
                     >
-                      <option value="">-- Belum Ditautkan --</option>
+                      <option value="">{tr('-- Belum Ditautkan --', '-- Not Linked Yet --')}</option>
                       {allMembers.map((m) => (
                         <option key={m.id} value={m.id}>{m.full_name}</option>
                       ))}
@@ -409,7 +418,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                   </div>
                   {form.spouse_id && (
                     <div>
-                      <label className="block text-xs font-semibold mb-1">Tanggal Pernikahan</label>
+                      <label className="block text-xs font-semibold mb-1">{tr('Tanggal Pernikahan', 'Marriage Date')}</label>
                       <input
                         type="date"
                         value={form.marriage_date}
@@ -426,11 +435,11 @@ export function MemberFormModal({ open, member = null, generations = [], branche
           {/* Section C: Additional Info */}
           <div>
             <h3 className="text-lg font-bold border-b border-[#E4DDD0] dark:border-[#263830] pb-1.5 mb-3">
-              C. Informasi Tambahan & Privasi
+              {tr('C. Informasi Tambahan & Privasi', 'C. Additional Info & Privacy')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold mb-1">Pekerjaan</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Pekerjaan', 'Occupation')}</label>
                 <input
                   type="text"
                   value={form.occupation}
@@ -439,7 +448,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Pendidikan</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Pendidikan', 'Education')}</label>
                 <input
                   type="text"
                   value={form.education}
@@ -448,7 +457,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Domisili (Kota)</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Domisili (Kota)', 'Domicile (City)')}</label>
                 <input
                   type="text"
                   value={form.domicile}
@@ -457,7 +466,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Nomor Telepon (Privat)</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Nomor Telepon (Privat)', 'Phone Number (Private)')}</label>
                 <input
                   type="text"
                   value={form.phone}
@@ -466,7 +475,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold mb-1">Alamat Lengkap (Privat)</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Alamat Lengkap (Privat)', 'Full Address (Private)')}</label>
                 <input
                   type="text"
                   value={form.address}
@@ -475,7 +484,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold mb-1">Catatan Keluarga</label>
+                <label className="block text-xs font-semibold mb-1">{tr('Catatan Keluarga', 'Family Notes')}</label>
                 <textarea
                   rows={2}
                   value={form.family_notes}
@@ -490,7 +499,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
                     checked={form.is_private_contact}
                     onChange={(e) => setForm({ ...form, is_private_contact: e.target.checked })}
                   />
-                  Sembunyikan alamat & telepon dari akun Non-Admin (sesuai kebijakan privasi)
+                  {tr('Sembunyikan alamat & telepon dari akun Non-Admin (sesuai kebijakan privasi)', 'Hide address & phone from Non-Admin accounts (per privacy policy)')}
                 </label>
               </div>
             </div>
@@ -503,7 +512,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-sm font-medium border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1]"
           >
-            Batal
+            {tr('Batal', 'Cancel')}
           </button>
           <button
             type="button"
@@ -511,7 +520,7 @@ export function MemberFormModal({ open, member = null, generations = [], branche
             onClick={handleSubmit}
             className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#1B3B2B] hover:bg-[#142C20] text-[#FAF7F2] shadow-md disabled:opacity-60"
           >
-            {saving ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Daftarkan Anggota'}
+            {saving ? tr('Menyimpan...', 'Saving...') : isEdit ? tr('Simpan Perubahan', 'Save Changes') : tr('Daftarkan Anggota', 'Register Member')}
           </button>
         </div>
       </div>

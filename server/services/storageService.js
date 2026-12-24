@@ -8,7 +8,9 @@ import { getSetting } from '../db.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const BUCKET_ROOT = path.join(__dirname, '..', 'storage', 'bucket');
+export const BUCKET_ROOT = process.env.STORAGE_ROOT
+  ? path.join(process.env.STORAGE_ROOT, 'bucket')
+  : path.join(__dirname, '..', 'storage', 'bucket');
 const ORIGINALS_DIR = path.join(BUCKET_ROOT, 'originals');
 const OPTIMIZED_DIR = path.join(BUCKET_ROOT, 'optimized');
 const THUMBS_DIR = path.join(BUCKET_ROOT, 'thumbnails');

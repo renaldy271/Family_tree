@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3B2B"/>
+      <stop offset="100%" stop-color="#12261C"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EBD08A"/>
+      <stop offset="100%" stop-color="#C59B43"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12.5" fill="none" stroke="#D4AE60" stroke-width="1.6" opacity="0.55"/>
+
+  <!-- Tree Canopy -->
+  <circle cx="32" cy="20" r="11" fill="#3B7A57"/>
+  <circle cx="21" cy="27" r="9.5" fill="#2E6346"/>
+  <circle cx="43" cy="27" r="9.5" fill="#2E6346"/>
+  <circle cx="32" cy="27" r="10.5" fill="#478C65"/>
+  <circle cx="26" cy="21" r="6" fill="#59A378" opacity="0.7"/>
+  <circle cx="38" cy="23" r="5" fill="#59A378" opacity="0.55"/>
+
+  <!-- Trunk & Roots -->
+  <path d="M29 52 L29.8 34 L23.5 27.5 L25.6 25.4 L30.3 30.2 L30.6 23 L33.4 23 L33.7 30.2 L38.4 25.4 L40.5 27.5 L34.2 34 L35 52 Z" fill="url(#gold)"/>
+  <path d="M24 52 Q32 49 40 52" fill="none" stroke="#D4AE60" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Heritage Nodes on Canopy -->
+  <circle cx="32" cy="15.5" r="2" fill="#FAF7F2"/>
+  <circle cx="20.5" cy="25" r="1.8" fill="#FAF7F2"/>
+  <circle cx="43.5" cy="25" r="1.8" fill="#FAF7F2"/>
+</svg>

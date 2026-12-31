@@ -13,11 +13,83 @@ import {
   ChevronUp,
   Heart,
   X,
+  Map as MapIcon,
+  Route,
 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
-import { TREE_CONSTANTS, computeFamilyTreeLayout } from '../../utils/treeLayout.js';
+import { TREE_CONSTANTS, computeFamilyTreeLayout, computeLineageSet } from '../../utils/treeLayout.js';
 import { Avatar } from '../ui/Avatar.jsx';
 import { useApp } from '../../context/AppContext.jsx';
+
+async function renderCircularAvatarDataUrl(url, fullName = '', gender = 'M') {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  const drawFallback = () => {
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
+    ctx.fillStyle = gender === 'F' ? '#EAE2D3' : '#1B3B2B';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = gender === 'F' ? '#C59B43' : '#B0893E';
+    ctx.stroke();
+
+    const initials = (fullName || '?')
+      .replace(/^(R\.M\.|R\.Ay\.|Ir\.|Dra\.|Prof\. Dr\.|Hj\.|Dr\.|Drs\.|drg\.|dr\.|Raden)\s+/i, '')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || '')
+      .join('');
+    ctx.fillStyle = gender === 'F' ? '#7A541C' : '#FAF7F2';
+    ctx.font = 'bold 46px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(initials || '?', size / 2, size / 2 + 2);
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  };
+
+  if (!url) return drawFallback();
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        ctx.clearRect(0, 0, size, size);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        // Cover fit
+        const scale = Math.max(size / img.width, size / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = gender === 'F' ? '#C59B43' : '#1B3B2B';
+        ctx.stroke();
+
+        resolve(canvas.toDataURL('image/png'));
+      } catch {
+        resolve(drawFallback());
+      }
+    };
+    img.onerror = () => resolve(drawFallback());
+    img.src = url;
+  });
+}
 
 export function FamilyTreeCanvas({
   treeData,
@@ -26,7 +98,7 @@ export function FamilyTreeCanvas({
   compactPreview = false,
   onOpenFullTree = null,
 }) {
-  const { t, lang, tr, addToast } = useApp();
+  const { t, lang, tr, settings, addToast } = useApp();
   const containerRef = useRef(null);
 
   const [mode, setMode] = useState('full');
@@ -34,17 +106,36 @@ export function FamilyTreeCanvas({
   const [branchId, setBranchId] = useState(null);
   const [collapsedIds, setCollapsedIds] = useState(() => new Set());
   const [showLegend, setShowLegend] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(true);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightedId, setHighlightedId] = useState(initialFocusId || null);
+  const [hoveredId, setHoveredId] = useState(null);
+  const [pinnedLineageId, setPinnedLineageId] = useState(null);
 
   const [zoom, setZoom] = useState(compactPreview ? 0.62 : 0.85);
   const [pan, setPan] = useState({ x: 30, y: 20 });
   const [isPanning, setIsPanning] = useState(false);
   const panStart = useRef({ x: 0, y: 0 });
+  const [viewportSize, setViewportSize] = useState({ width: 900, height: 560 });
+  const minimapDragging = useRef(false);
 
   const members = treeData?.members || [];
   const branches = treeData?.branches || [];
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) setViewportSize({ width, height });
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     if (initialFocusId) {
@@ -142,6 +233,17 @@ export function FamilyTreeCanvas({
 
   const handlePointerUp = () => setIsPanning(false);
 
+  const activeLineageTarget = !compactPreview ? (pinnedLineageId || hoveredId) : null;
+  const lineageSet = useMemo(() => {
+    if (!activeLineageTarget) return null;
+    return computeLineageSet(activeLineageTarget, treeData?.relationships || [], treeData?.marriages || []);
+  }, [activeLineageTarget, treeData]);
+
+  const pinnedMember = useMemo(
+    () => (pinnedLineageId ? members.find((m) => m.id === pinnedLineageId) : null),
+    [pinnedLineageId, members]
+  );
+
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
@@ -150,73 +252,115 @@ export function FamilyTreeCanvas({
       .slice(0, 7);
   }, [searchQuery, members]);
 
-  const handleExportPdf = () => {
+  const handleExportPdf = async () => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
     try {
+      const avatarEntries = await Promise.all(
+        layout.nodes.map(async (n) => {
+          const dataUrl = await renderCircularAvatarDataUrl(
+            n.member.profile_thumb_url || n.member.profile_photo_url,
+            n.member.full_name,
+            n.member.gender
+          );
+          return [n.id, dataUrl];
+        })
+      );
+      const avatarMap = new Map(avatarEntries);
+
       const w = layout.bounds.width;
       const h = layout.bounds.height;
       const orientation = w >= h ? 'landscape' : 'portrait';
-      const pdf = new jsPDF({ orientation, unit: 'px', format: [w, h + 70] });
+      const pdf = new jsPDF({ orientation, unit: 'px', format: [w, h + 80] });
 
       // Cream background
       pdf.setFillColor(250, 247, 242);
-      pdf.rect(0, 0, w, h + 70, 'F');
+      pdf.rect(0, 0, w, h + 80, 'F');
 
+      // Header
       pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(20);
+      pdf.setFontSize(22);
       pdf.setTextColor(27, 59, 43);
-      pdf.text('Silsilah Keluarga Besar Wirakusuma', 36, 36);
+      pdf.text(settings?.family_name || 'Silsilah Keluarga', 36, 36);
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(10);
+      pdf.setTextColor(120, 110, 95);
+      pdf.text(
+        `${t.tree.modes[mode]} • ${layout.nodes.length} ${tr('Anggota', 'Members')} • ${new Date().toLocaleDateString()}`,
+        36,
+        54
+      );
+
+      const yBase = 62;
 
       // Draw marriage lines
       pdf.setDrawColor(176, 137, 62);
-      pdf.setLineWidth(2);
+      pdf.setLineWidth(2.2);
       for (const me of layout.marriageEdges) {
-        pdf.line(me.x1, me.y + 50, me.x2, me.y + 50);
+        pdf.line(me.x1, me.y + yBase, me.x2, me.y + yBase);
       }
 
       // Draw parent-child lines
       pdf.setDrawColor(45, 74, 62);
-      pdf.setLineWidth(1.5);
+      pdf.setLineWidth(1.6);
       for (const pe of layout.parentEdges) {
-        pdf.line(pe.sourceX, pe.sourceY + 50, pe.sourceX, pe.busY + 50);
+        pdf.line(pe.sourceX, pe.sourceY + yBase, pe.sourceX, pe.busY + yBase);
         if (pe.children.length > 0) {
           const minCx = Math.min(...pe.children.map((c) => c.x), pe.sourceX);
           const maxCx = Math.max(...pe.children.map((c) => c.x), pe.sourceX);
-          pdf.line(minCx, pe.busY + 50, maxCx, pe.busY + 50);
+          pdf.line(minCx, pe.busY + yBase, maxCx, pe.busY + yBase);
           for (const ch of pe.children) {
-            pdf.line(ch.x, pe.busY + 50, ch.x, ch.y + 50);
+            pdf.line(ch.x, pe.busY + yBase, ch.x, ch.y + yBase);
           }
         }
       }
 
-      // Draw member cards
+      // Draw member cards with circular profile avatars
       for (const n of layout.nodes) {
-        const yOff = n.y + 50;
+        const yOff = n.y + yBase;
         pdf.setFillColor(255, 255, 255);
         pdf.setDrawColor(n.member.gender === 'F' ? 197 : 27, n.member.gender === 'F' ? 155 : 59, n.member.gender === 'F' ? 67 : 43);
         pdf.setLineWidth(1.5);
         pdf.roundedRect(n.x, yOff, TREE_CONSTANTS.CARD_W, TREE_CONSTANTS.CARD_H, 10, 10, 'FD');
 
+        const avatarData = avatarMap.get(n.id);
+        if (avatarData) {
+          pdf.addImage(avatarData, 'PNG', n.x + 10, yOff + 14, 38, 38);
+        }
+
         pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(10);
+        pdf.setFontSize(9.5);
         pdf.setTextColor(20, 34, 28);
-        const nameLines = pdf.splitTextToSize(n.member.full_name, TREE_CONSTANTS.CARD_W - 20);
-        pdf.text(nameLines.slice(0, 2), n.x + 12, yOff + 34);
+        const nameLines = pdf.splitTextToSize(n.member.full_name, TREE_CONSTANTS.CARD_W - 64);
+        pdf.text(nameLines.slice(0, 2), n.x + 54, yOff + 26);
 
         pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(8.5);
+        pdf.setFontSize(8);
         pdf.setTextColor(82, 97, 90);
-        const birthYear = n.member.birth_date ? n.member.birth_date.slice(0, 4) : '?';
+        const birthYear = n.member.birth_date ? n.member.birth_date.slice(0, 4) : '—';
         const deathYear = n.member.death_date ? ` - ${n.member.death_date.slice(0, 4)}` : '';
-        pdf.text(`${birthYear}${deathYear}`, n.x + 12, yOff + 68);
-        if (n.member.branch_name) {
-          pdf.text(n.member.branch_name, n.x + 12, yOff + 84);
+        pdf.text(`${birthYear}${deathYear}`, n.x + 54, yOff + 54);
+
+        pdf.setDrawColor(241, 236, 225);
+        pdf.setLineWidth(0.8);
+        pdf.line(n.x + 10, yOff + 73, n.x + TREE_CONSTANTS.CARD_W - 10, yOff + 73);
+
+        pdf.setFontSize(7.5);
+        const footerLeft = n.member.branch_name || n.member.domicile || n.member.member_code || '';
+        pdf.text(String(footerLeft).slice(0, 24), n.x + 10, yOff + 90);
+        if (n.member.generation_level) {
+          pdf.setTextColor(27, 59, 43);
+          pdf.text(`Gen ${n.member.generation_level}`, n.x + TREE_CONSTANTS.CARD_W - 34, yOff + 90);
         }
       }
 
       pdf.save('silsilah-pohon-keluarga.pdf');
-      addToast(lang === 'id' ? 'PDF Pohon Keluarga berhasil diunduh.' : 'Family Tree PDF exported.', 'success');
+      addToast(lang === 'id' ? 'PDF Pohon Keluarga beserta foto berhasil diunduh.' : 'Family Tree PDF with photos exported.', 'success');
     } catch (err) {
-      addToast(`Gagal mengekspor PDF: ${err.message}`, 'error');
+      addToast(tr(`Gagal mengekspor PDF: ${err.message}`, `Failed to export PDF: ${err.message}`), 'error');
+    } finally {
+      setExportingPdf(false);
     }
   };
 
@@ -300,6 +444,7 @@ export function FamilyTreeCanvas({
                       onClick={() => {
                         setMode('full');
                         setCollapsedIds(new Set());
+                        setPinnedLineageId(m.id);
                         setTimeout(() => centerOnMember(m.id), 40);
                         setSearchQuery('');
                       }}
@@ -318,6 +463,33 @@ export function FamilyTreeCanvas({
               )}
             </div>
 
+            {pinnedMember && (
+              <button
+                type="button"
+                onClick={() => setPinnedLineageId(null)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#D4AE60]/20 text-[#8C6A2B] dark:text-[#E8CA82] border border-[#D4AE60]/60"
+                title={tr('Hapus sorotan jalur keturunan', 'Clear lineage highlight')}
+              >
+                <Route className="w-3.5 h-3.5" />
+                <span className="max-w-[120px] truncate">{pinnedMember.full_name}</span>
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowMinimap((s) => !s)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                showMinimap
+                  ? 'bg-[#1B3B2B] text-white border-[#1B3B2B]'
+                  : 'bg-white dark:bg-[#1A2923] border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1]'
+              }`}
+              title={tr('Tampilkan/Sembunyikan Minimap', 'Toggle Minimap')}
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Minimap</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setShowLegend((s) => !s)}
@@ -333,11 +505,12 @@ export function FamilyTreeCanvas({
 
             <button
               type="button"
+              disabled={exportingPdf}
               onClick={handleExportPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-[#1A2923] border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-[#1A2923] border border-[#E4DDD0] dark:border-[#263830] hover:bg-[#F1ECE1] disabled:opacity-60"
             >
               <FileDown className="w-3.5 h-3.5" />
-              PDF
+              {exportingPdf ? tr('Menyiapkan...', 'Exporting...') : 'PDF'}
             </button>
 
             <button
@@ -434,6 +607,12 @@ export function FamilyTreeCanvas({
                 const xs = pe.children.map((c) => c.x);
                 const minX = Math.min(pe.sourceX, ...xs);
                 const maxX = Math.max(pe.sourceX, ...xs);
+                const parentInLineage = lineageSet ? (pe.parentIds || []).some((pid) => lineageSet.has(pid)) : false;
+                const activeChildren = lineageSet
+                  ? pe.children.filter((c) => parentInLineage && c.id && lineageSet.has(c.id))
+                  : [];
+                const anyChildActive = activeChildren.length > 0;
+
                 return (
                   <g key={pe.id}>
                     <line
@@ -441,9 +620,10 @@ export function FamilyTreeCanvas({
                       y1={pe.sourceY}
                       x2={pe.sourceX}
                       y2={pe.busY}
-                      stroke="currentColor"
-                      className="text-[#1B3B2B]/45 dark:text-[#86B39B]/45"
-                      strokeWidth="2"
+                      stroke={anyChildActive ? '#B0893E' : 'currentColor'}
+                      className={anyChildActive ? '' : 'text-[#1B3B2B]/45 dark:text-[#86B39B]/45'}
+                      strokeOpacity={lineageSet && !anyChildActive ? 0.18 : 1}
+                      strokeWidth={anyChildActive ? '3' : '2'}
                     />
                     <line
                       x1={minX}
@@ -452,38 +632,62 @@ export function FamilyTreeCanvas({
                       y2={pe.busY}
                       stroke="currentColor"
                       className="text-[#1B3B2B]/45 dark:text-[#86B39B]/45"
+                      strokeOpacity={lineageSet ? 0.18 : 1}
                       strokeWidth="2"
                     />
-                    {pe.children.map((ch, idx) => (
+                    {anyChildActive && (
                       <line
-                        key={idx}
-                        x1={ch.x}
+                        x1={Math.min(pe.sourceX, ...activeChildren.map((c) => c.x))}
                         y1={pe.busY}
-                        x2={ch.x}
-                        y2={ch.y}
-                        stroke="currentColor"
-                        className="text-[#1B3B2B]/45 dark:text-[#86B39B]/45"
-                        strokeWidth="2"
+                        x2={Math.max(pe.sourceX, ...activeChildren.map((c) => c.x))}
+                        y2={pe.busY}
+                        stroke="#B0893E"
+                        strokeWidth="3"
                       />
-                    ))}
+                    )}
+                    {pe.children.map((ch, idx) => {
+                      const chActive = lineageSet ? parentInLineage && ch.id && lineageSet.has(ch.id) : false;
+                      return (
+                        <line
+                          key={idx}
+                          x1={ch.x}
+                          y1={pe.busY}
+                          x2={ch.x}
+                          y2={ch.y}
+                          stroke={chActive ? '#B0893E' : 'currentColor'}
+                          className={chActive ? '' : 'text-[#1B3B2B]/45 dark:text-[#86B39B]/45'}
+                          strokeOpacity={lineageSet && !chActive ? 0.18 : 1}
+                          strokeWidth={chActive ? '3' : '2'}
+                        />
+                      );
+                    })}
                   </g>
                 );
               })}
 
               {/* Horizontal Marriage Lines */}
-              {layout.marriageEdges.map((me) => (
-                <g key={me.id}>
-                  <line
-                    x1={me.x1}
-                    y1={me.y}
-                    x2={me.x2}
-                    y2={me.y}
-                    stroke="#B0893E"
-                    strokeWidth="2.5"
-                    strokeDasharray={me.marriage?.status === 'divorced' || me.marriage?.status === 'widowed' ? '5 4' : undefined}
-                  />
-                </g>
-              ))}
+              {layout.marriageEdges.map((me) => {
+                const mActive = lineageSet
+                  ? (me.partnerIds || []).some((pid) => lineageSet.has(pid)) &&
+                    (me.partnerIds || []).filter((pid) => lineageSet.has(pid)).length >= 1 &&
+                    ((me.partnerIds || []).includes(activeLineageTarget) ||
+                      (me.partnerIds || []).every((pid) => lineageSet.has(pid)))
+                  : false;
+                return (
+                  <g key={me.id}>
+                    <line
+                      x1={me.x1}
+                      y1={me.y}
+                      x2={me.x2}
+                      y2={me.y}
+                      stroke="#B0893E"
+                      strokeOpacity={lineageSet && !mActive ? 0.2 : 1}
+                      strokeWidth={mActive ? '3.4' : '2.5'}
+                      strokeDasharray={me.marriage?.status === 'divorced' || me.marriage?.status === 'widowed' ? '5 4' : undefined}
+                    />
+                  </g>
+                );
+              })}
             </svg>
 
             {/* Marriage Heart Badges */}
@@ -506,6 +710,8 @@ export function FamilyTreeCanvas({
             {layout.nodes.map((node) => {
               const m = node.member;
               const isHighlighted = highlightedId === m.id;
+              const inLineage = lineageSet ? lineageSet.has(m.id) : true;
+              const isPinned = pinnedLineageId === m.id;
               const birthYear = m.birth_date ? m.birth_date.slice(0, 4) : '—';
               const deathYear = m.death_date ? m.death_date.slice(0, 4) : null;
 
@@ -513,6 +719,8 @@ export function FamilyTreeCanvas({
                 <div
                   key={m.id}
                   data-member-card="true"
+                  onMouseEnter={() => !compactPreview && setHoveredId(m.id)}
+                  onMouseLeave={() => !compactPreview && setHoveredId((prev) => (prev === m.id ? null : prev))}
                   onClick={() => onSelectMember && onSelectMember(m.id)}
                   style={{
                     left: node.x,
@@ -520,14 +728,35 @@ export function FamilyTreeCanvas({
                     width: TREE_CONSTANTS.CARD_W,
                     height: TREE_CONSTANTS.CARD_H,
                   }}
-                  className={`absolute rounded-2xl p-3 bg-white dark:bg-[#16241E] transition-all cursor-pointer group shadow-sm hover:shadow-lg border-2 ${
-                    isHighlighted
+                  className={`absolute rounded-2xl p-3 bg-white dark:bg-[#16241E] transition-all duration-200 cursor-pointer group shadow-sm hover:shadow-lg border-2 ${
+                    !inLineage ? 'opacity-35 hover:opacity-95' : 'opacity-100'
+                  } ${
+                    isHighlighted || isPinned
                       ? 'ring-4 ring-[#D4AE60]/50 border-[#B0893E] scale-[1.03] z-20'
+                      : lineageSet && inLineage
+                      ? 'ring-2 ring-[#D4AE60]/45 border-[#B0893E]'
                       : m.gender === 'F'
                       ? 'border-[#C59B43]/60 hover:border-[#B0893E]'
                       : 'border-[#1B3B2B]/45 dark:border-emerald-500/35 hover:border-[#1B3B2B]'
                   }`}
                 >
+                  {!compactPreview && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPinnedLineageId((prev) => (prev === m.id ? null : m.id));
+                      }}
+                      title={isPinned ? tr('Lepas sorotan jalur', 'Unpin lineage highlight') : tr('Sorot jalur leluhur & keturunan', 'Highlight ancestor & descendant lineage')}
+                      className={`no-print absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full border shadow-sm flex items-center justify-center transition-opacity ${
+                        isPinned
+                          ? 'bg-[#B0893E] text-white border-[#FAF7F2] opacity-100'
+                          : 'bg-white dark:bg-[#14201B] text-[#52615A] dark:text-[#A3B3AC] border-[#E4DDD0] dark:border-[#263830] opacity-0 group-hover:opacity-100 hover:text-[#1B3B2B]'
+                      }`}
+                    >
+                      <Route className="w-3 h-3" />
+                    </button>
+                  )}
                   <div className="flex items-center gap-2.5">
                     <Avatar src={m.profile_thumb_url} name={m.full_name} gender={m.gender} size="md" />
                     <div className="min-w-0 flex-1">
@@ -574,6 +803,86 @@ export function FamilyTreeCanvas({
             })}
           </div>
         )}
+
+        {/* Interactive Minimap */}
+        {!compactPreview && showMinimap && layout.nodes.length > 0 && (() => {
+          const MM_W = 192;
+          const MM_H = 112;
+          const pad = 8;
+          const scale = Math.min((MM_W - pad * 2) / layout.bounds.width, (MM_H - pad * 2) / layout.bounds.height);
+          const ox = (MM_W - layout.bounds.width * scale) / 2;
+          const oy = (MM_H - layout.bounds.height * scale) / 2;
+          const vx = (-pan.x / zoom) * scale + ox;
+          const vy = (-pan.y / zoom) * scale + oy;
+          const vw = (viewportSize.width / zoom) * scale;
+          const vh = (viewportSize.height / zoom) * scale;
+
+          const panFromMinimap = (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const worldX = (mx - ox) / scale;
+            const worldY = (my - oy) / scale;
+            setPan({
+              x: viewportSize.width / 2 - worldX * zoom,
+              y: viewportSize.height / 2 - worldY * zoom,
+            });
+          };
+
+          return (
+            <div
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                minimapDragging.current = true;
+                panFromMinimap(e);
+              }}
+              onPointerMove={(e) => {
+                if (!minimapDragging.current) return;
+                e.stopPropagation();
+                panFromMinimap(e);
+              }}
+              onPointerUp={() => { minimapDragging.current = false; }}
+              onPointerLeave={() => { minimapDragging.current = false; }}
+              title={tr('Klik atau seret minimap untuk navigasi', 'Click or drag minimap to navigate')}
+              style={{ width: MM_W, height: MM_H }}
+              className="no-print hidden sm:block absolute bottom-4 left-4 rounded-2xl bg-white/92 dark:bg-[#14201B]/92 border border-[#E4DDD0] dark:border-[#263830] shadow-lg backdrop-blur-sm overflow-hidden cursor-crosshair z-20"
+            >
+              <svg width={MM_W} height={MM_H} className="block">
+                {layout.nodes.map((n) => {
+                  const inLin = lineageSet ? lineageSet.has(n.id) : true;
+                  return (
+                    <rect
+                      key={n.id}
+                      x={n.x * scale + ox}
+                      y={n.y * scale + oy}
+                      width={Math.max(4, TREE_CONSTANTS.CARD_W * scale)}
+                      height={Math.max(3, TREE_CONSTANTS.CARD_H * scale)}
+                      rx={1.5}
+                      fill={
+                        lineageSet && inLin
+                          ? '#D4AE60'
+                          : n.member.gender === 'F'
+                          ? '#C59B43'
+                          : '#1B3B2B'
+                      }
+                      opacity={inLin ? 0.9 : 0.25}
+                    />
+                  );
+                })}
+                <rect
+                  x={vx}
+                  y={vy}
+                  width={Math.max(12, vw)}
+                  height={Math.max(10, vh)}
+                  fill="rgba(212, 174, 96, 0.14)"
+                  stroke="#B0893E"
+                  strokeWidth="1.5"
+                  rx={2}
+                />
+              </svg>
+            </div>
+          );
+        })()}
 
         {/* Floating Zoom & Collapse Controls */}
         {!compactPreview ? (

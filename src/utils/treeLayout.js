@@ -249,7 +249,7 @@ export function computeFamilyTreeLayout({
         isPrimary: true,
       });
 
-      layoutChildrenRow(unit.singleChildUnits, leftX, unit.width, centerX, y + CARD_H, 0);
+      layoutChildrenRow(unit.singleChildUnits, leftX, unit.width, centerX, y + CARD_H, 0, false, [unit.primaryId]);
       return centerX;
     }
 
@@ -290,11 +290,12 @@ export function computeFamilyTreeLayout({
         x2: sx,
         y: barY,
         midX,
+        partnerIds: [unit.primaryId, u.spouseId],
         marriage: u.marriage,
       });
 
       const combinedChildren = [...u.childUnits, ...unit.singleChildUnits];
-      layoutChildrenRow(combinedChildren, leftX, unit.width, midX, barY, 0, true);
+      layoutChildrenRow(combinedChildren, leftX, unit.width, midX, barY, 0, true, [unit.primaryId, u.spouseId]);
       return px + CARD_W / 2;
     }
 
@@ -367,18 +368,19 @@ export function computeFamilyTreeLayout({
         x2,
         y: barY,
         midX,
+        partnerIds: [unit.primaryId, u.spouseId],
         marriage: u.marriage,
       });
 
       const uw = unionWidths[idx];
-      layoutChildrenRow(u.childUnits, curChildX, uw, midX, barY, idx * 8, true);
+      layoutChildrenRow(u.childUnits, curChildX, uw, midX, barY, idx * 8, true, [unit.primaryId, u.spouseId]);
       curChildX += uw + SIBLING_GAP;
     });
 
     return primaryCenterX;
   }
 
-  function layoutChildrenRow(childUnits, containerLeftX, containerW, sourceX, sourceY, busOffset = 0, fromMarriageBar = false) {
+  function layoutChildrenRow(childUnits, containerLeftX, containerW, sourceX, sourceY, busOffset = 0, fromMarriageBar = false, parentIds = []) {
     if (!childUnits || childUnits.length === 0) return;
     const totalChildW = childUnits.reduce((acc, cu) => acc + cu.width, 0) + SIBLING_GAP * (childUnits.length - 1);
     let cursorX = containerLeftX + (containerW - totalChildW) / 2;
@@ -388,9 +390,9 @@ export function computeFamilyTreeLayout({
       const childCenterX = layoutUnit(cu, cursorX);
       const childNode = placed.get(cu.primaryId);
       if (childNode) {
-        childAnchors.push({ x: childNode.x + CARD_W / 2, y: childNode.y });
+        childAnchors.push({ id: cu.primaryId, x: childNode.x + CARD_W / 2, y: childNode.y });
       } else {
-        childAnchors.push({ x: childCenterX, y: (cu.depth * ROW_HEIGHT) + 40 });
+        childAnchors.push({ id: cu.primaryId, x: childCenterX, y: (cu.depth * ROW_HEIGHT) + 40 });
       }
       cursorX += cu.width + SIBLING_GAP;
     }
@@ -399,6 +401,7 @@ export function computeFamilyTreeLayout({
     const busY = rowBottomY + 34 + busOffset;
     parentEdges.push({
       id: `pe-${Math.round(sourceX)}-${Math.round(sourceY)}-${childAnchors.length}`,
+      parentIds,
       sourceX,
       sourceY,
       busY,
@@ -512,21 +515,23 @@ function computeAncestorLayout(focus, memberMap, parentsOf, marriagesOf) {
         const x2 = Math.max(pCoords[0].cx, pCoords[1].cx) - CARD_W / 2;
         const midX = (x1 + x2) / 2;
         const mr = (marriagesOf.get(pCoords[0].id) || []).find((m) => m.spouseId === pCoords[1].id);
-        marriageEdges.push({ id: `am-${node.memberId}`, x1, x2, y: barY, midX, marriage: mr || { status: 'married' } });
+        marriageEdges.push({ id: `am-${node.memberId}`, x1, x2, y: barY, midX, partnerIds: [pCoords[0].id, pCoords[1].id], marriage: mr || { status: 'married' } });
         parentEdges.push({
           id: `ape-${node.memberId}`,
+          parentIds: [pCoords[0].id, pCoords[1].id],
           sourceX: midX,
           sourceY: barY,
           busY: barY + CARD_H / 2 + 34,
-          children: [{ x: centerX, y }],
+          children: [{ id: node.memberId, x: centerX, y }],
         });
       } else if (pCoords.length === 1) {
         parentEdges.push({
           id: `ape-${node.memberId}`,
+          parentIds: [pCoords[0].id],
           sourceX: pCoords[0].cx,
           sourceY: pCoords[0].y + CARD_H,
           busY: pCoords[0].y + CARD_H + 34,
-          children: [{ x: centerX, y }],
+          children: [{ id: node.memberId, x: centerX, y }],
         });
       }
     }
@@ -559,4 +564,55 @@ function computeAncestorLayout(focus, memberMap, parentsOf, marriagesOf) {
     generationRows: [...rowsMap.values()].sort((a, b) => a.row - b.row),
     bounds: { width: maxX, height: maxY },
   };
+}
+
+/**
+ * Computes direct ancestor + descendant + focus spouse IDs for lineage highlighting.
+ */
+export function computeLineageSet(memberId, relationships = [], marriages = []) {
+  const target = Number(memberId);
+  if (!target) return new Set();
+
+  const parentsOf = new Map();
+  const childrenOf = new Map();
+  for (const r of relationships) {
+    if (!parentsOf.has(r.child_id)) parentsOf.set(r.child_id, []);
+    parentsOf.get(r.child_id).push(r.parent_id);
+    if (!childrenOf.has(r.parent_id)) childrenOf.set(r.parent_id, []);
+    childrenOf.get(r.parent_id).push(r.child_id);
+  }
+
+  const lineage = new Set([target]);
+
+  // Traverse all ancestors upward
+  const upQueue = [target];
+  while (upQueue.length) {
+    const curr = upQueue.shift();
+    for (const pid of parentsOf.get(curr) || []) {
+      if (!lineage.has(pid)) {
+        lineage.add(pid);
+        upQueue.push(pid);
+      }
+    }
+  }
+
+  // Traverse all descendants downward
+  const downQueue = [target];
+  while (downQueue.length) {
+    const curr = downQueue.shift();
+    for (const cid of childrenOf.get(curr) || []) {
+      if (!lineage.has(cid)) {
+        lineage.add(cid);
+        downQueue.push(cid);
+      }
+    }
+  }
+
+  // Include direct spouses of the focus member (and co-parents of highlighted children)
+  for (const mr of marriages) {
+    if (mr.partner1_id === target) lineage.add(mr.partner2_id);
+    if (mr.partner2_id === target) lineage.add(mr.partner1_id);
+  }
+
+  return lineage;
 }
